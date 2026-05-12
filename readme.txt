@@ -1,0 +1,163 @@
+﻿=== Bitcoin Pay-per-Comment ===
+
+Contributors: coinsnap
+Tags: bitcoin, lightning, comments, micropayment, btcpay
+Tested up to: 6.9
+Stable tag: 1.0.0
+Requires at least: 6.2
+Requires PHP: 7.4
+License: GPL2
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Require a Bitcoin/Lightning micropayment before a comment is published. Supports Coinsnap and BTCPay Server.
+
+== Description ==
+
+= Gate Comments with Bitcoin Payments using Bitcoin Pay-per-Comment! =
+
+Monetise your blog's comment section by requiring a small Bitcoin or Lightning Network micropayment before a comment is published. When a visitor submits a comment, a payment modal appears inline. Once payment is confirmed via webhook, the comment is automatically approved and appears on the post — no manual moderation needed.
+
+Payment processing is handled securely via **Coinsnap** or your own **BTCPay Server**.
+
+= Requirements: =
+
+* A WordPress website (version 6.0 or higher)
+* The Bitcoin Pay-per-Comment plugin
+* A [Coinsnap account](https://app.coinsnap.io/register) **or** your own BTCPay Server
+
+= Key Features: =
+
+* **Per-Post-Type Amounts** — Set a different payment amount (in satoshis) for posts, pages, WooCommerce product reviews, and any custom post type.
+* **Two Payment Providers** — Use Coinsnap (no server required) or self-hosted BTCPay Server.
+* **Inline Payment Modal** — The Coinsnap checkout appears directly on the page; no redirect, no friction.
+* **Real-time Status Polling** — The modal polls the payment status and publishes the comment automatically on confirmation.
+* **Webhook Verification** — Incoming webhook payloads are verified with HMAC signature checking.
+* **Admin & Author Notifications** — Receive email confirmation the moment a comment payment settles. Optionally notify the comment author too.
+* **Honeypot Anti-spam** — A hidden field silently blocks bots before any payment logic runs.
+* **Rate Limiting** — Configurable per-IP rate limit prevents abuse.
+* **Credential Sharing** — Automatically inherits API keys from other installed Coinsnap plugins (WooCommerce, Booking Form, Donation, Invoice Form) so you never configure the same credentials twice.
+* **Modern Admin UI** — Card-based settings page with connection status badge, provider toggle, and BTCPay setup wizard.
+
+= Two Operating Modes: =
+
+* **Coinsnap** — Sign up at [app.coinsnap.io](https://app.coinsnap.io/register), get your Store ID and API Key, and you're ready. No server required.
+* **BTCPay Server** — Connect to your own BTCPay Server using the one-click API Key generation wizard.
+
+= Why Bitcoin Pay-per-Comment? =
+
+* Open source and free
+* No programming knowledge required
+* Payments go directly to your Bitcoin wallet
+* GDPR-friendly — no unnecessary data storage
+* Webhook signature verification for security
+* Continuous development and support
+
+= More Information =
+
+* Product page: [https://coinsnap.io/](https://coinsnap.io/)
+* Documentation: [https://docs.coinsnap.io/](https://docs.coinsnap.io/)
+* GitHub: [https://github.com/Coinsnap/coinsnap-bitcoin-pay-per-comment](https://github.com/Coinsnap/coinsnap-bitcoin-pay-per-comment)
+
+
+== Installation ==
+
+= 1. Install from the WordPress Plugin Directory =
+
+Search for **Bitcoin Pay-per-Comment** under **Plugins → Add New Plugin** in your WordPress admin. Click **Install Now**, then **Activate**.
+
+= 2. Install via ZIP Upload =
+
+Download the plugin ZIP from the [GitHub releases page](https://github.com/Coinsnap/coinsnap-bitcoin-pay-per-comment) and upload it via **Plugins → Add New Plugin → Upload Plugin**.
+
+= 3. Configure the Plugin =
+
+After activation, go to **Settings → Bitcoin Pay-per-Comment** in the WordPress admin.
+
+**Using Coinsnap:**
+
+1. Select **Coinsnap** as your payment provider.
+2. Enter your **Store ID** and **API Key** from your [Coinsnap dashboard](https://app.coinsnap.io/login) under **Store Settings**.
+3. Click **Save Changes**. The connection badge will turn green if credentials are correct and the webhook is registered.
+
+**Using BTCPay Server:**
+
+1. Select **BTCPay Server** as your payment provider.
+2. Enter your **BTCPay Server URL**.
+3. Click **Generate API Key** — you will be redirected to your BTCPay Server to authorize the plugin automatically.
+4. After authorization you are returned to the settings page with the API Key and Store ID pre-filled.
+5. Click **Save Changes**.
+
+= 4. Set Payment Amounts =
+
+In the **Per-Post-Type Settings** card, enable and set a satoshi amount for each post type you want to gate (posts, pages, WooCommerce reviews, or custom post types).
+
+= 5. Test a Comment =
+
+Open any gated post while logged out (or in a private browser). Submit a comment. The payment modal should appear. Complete a test payment to verify the full flow — the comment should be published automatically once payment is confirmed.
+
+
+=== Frequently Asked Questions ===
+
+= Do I need a Coinsnap account? =
+
+You can use either a free [Coinsnap account](https://app.coinsnap.io/register) or your own BTCPay Server. At least one is required.
+
+= Where do I find my Store ID and API Key? =
+
+Log in to [app.coinsnap.io](https://app.coinsnap.io/login), navigate to **Store Settings** — your Store ID and API Key are listed there.
+
+= What currency is used for the payment amount? =
+
+Amounts are specified in satoshis (sats), the smallest unit of Bitcoin.
+
+= Do I need to configure credentials if I already use another Coinsnap plugin? =
+
+No. If another Coinsnap plugin (WooCommerce, Booking Form, Donation, or Invoice Form) is already installed and configured, this plugin will automatically inherit its credentials.
+
+= Will existing comments be affected? =
+
+No. The payment gate only applies to new comment submissions after the plugin is activated and amounts are configured.
+
+= What happens if a payment is never completed? =
+
+The comment stays in a pending/unpaid state and will not be published. You can manually approve it from the WordPress **Comments** admin screen if needed.
+
+= Can I exclude certain post types? =
+
+Yes. Each post type must be explicitly enabled in the **Per-Post-Type Settings** card. Post types with no amount set (or set to 0) are not gated.
+
+= Does this work with WooCommerce product reviews? =
+
+Yes. Enable the WooCommerce post type in **Per-Post-Type Settings** and set an amount. A payment badge is added below the review form to inform customers.
+
+
+=== Screenshots ===
+
+1. Admin settings page — Coinsnap provider selected with connection badge
+2. Admin settings page — BTCPay Server provider
+3. Per-post-type payment amount configuration
+4. Front-end payment modal shown to the commenter after submission
+5. Comment published automatically after payment confirmation
+
+
+=== Changelog ===
+
+= 1.0.0 :: 2026-05-08 =
+* Initial release.
+* Payment gate for comments on any post type via Coinsnap or BTCPay Server.
+* Configurable satoshi amount per post type.
+* Inline payment modal with real-time status polling.
+* Webhook signature verification (Coinsnap & BTCPay).
+* Automatic comment approval on payment confirmation.
+* Admin and author email notifications on settlement.
+* Honeypot anti-spam field.
+* Per-IP rate limiting with configurable window and maximum attempts.
+* Automatic credential inheritance from other Coinsnap plugins.
+* Modern card-based settings page with connection status badge and BTCPay wizard.
+* WooCommerce product review support with payment badge.
+
+
+=== Upgrade Notice ===
+
+= 1.0.0 =
+Initial release.

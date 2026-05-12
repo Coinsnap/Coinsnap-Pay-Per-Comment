@@ -1,0 +1,69 @@
+﻿/* Bitcoin Pay-per-Comment – Supplemental Admin Styles
+   Vendor coinsnap-core-admin.css is loaded first and handles the card UI.
+   This file covers WBPPC-specific elements not in the vendor stylesheet.
+*/
+
+/* ── Post type settings table ────────────────────────────────────────────── */
+
+.wbppc-post-types-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 4px;
+}
+
+.wbppc-post-types-table th,
+.wbppc-post-types-table td {
+    padding: 10px 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f1;
+}
+
+.wbppc-post-types-table th {
+    background: #f6f7f7;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #646970;
+}
+
+.wbppc-post-types-table .column-post-type { width: 24%; }
+.wbppc-post-types-table .column-enabled,
+.wbppc-post-types-table .column-auto-approve { width: 14%; }
+.wbppc-post-types-table .column-message { width: 48%; }
+
+.wbppc-center { text-align: center; }
+
+.wbppc-post-types-table .column-post-type code.wbppc-slug {
+    display: block;
+    color: #646970;
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+/* WooCommerce badge */
+.wbppc-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 3px;
+    margin-left: 4px;
+    vertical-align: middle;
+}
+
+.wbppc-badge-woo {
+    background: #9b5c8f;
+    color: #fff;
+}
+
+/* ── WooCommerce review notice (front-end) ───────────────────────────────── */
+
+.wbppc-review-notice {
+    background: #fff8e1;
+    border-left: 4px solid #f6a623;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 0.9em;
+}
