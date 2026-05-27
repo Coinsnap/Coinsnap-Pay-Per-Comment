@@ -10,7 +10,7 @@
  * Version:         1.0.0
  * Requires PHP:    7.4
  * Requires at least: 6.2
- * Tested up to:    6.9
+ * Tested up to:    7.0
  * License:         GPL2
  * License URI:     https://www.gnu.org/licenses/gpl-2.0.html
  */
@@ -26,6 +26,20 @@ if ( ! defined( 'WBPPC_PLUGIN_DIR' ) )    { define( 'WBPPC_PLUGIN_DIR',    plugi
 if ( ! defined( 'WBPPC_PLUGIN_URL' ) )    { define( 'WBPPC_PLUGIN_URL',    plugin_dir_url( __FILE__ ) ); }
 if ( ! defined( 'WBPPC_PLUGIN_BASENAME' ) ) { define( 'WBPPC_PLUGIN_BASENAME', plugin_basename( __FILE__ ) ); }
 if ( ! defined( 'WBPPC_TABLE_PAYMENTS' ) ) { define( 'WBPPC_TABLE_PAYMENTS', 'comment_payments' ); }
+if ( ! defined( 'WBPPC_OPTION_KEY' ) )    { define( 'WBPPC_OPTION_KEY',    'wbppc_settings' ); }
+if ( ! defined( 'WBPPC_REST_NAMESPACE' ) ) { define( 'WBPPC_REST_NAMESPACE', 'wbppc/v1' ); }
+if ( ! defined( 'WBPPC_MIN_PHP' ) )       { define( 'WBPPC_MIN_PHP',       '7.4' ); }
+
+// Add Settings link to plugin entry in Plugins list
+add_filter(
+    'plugin_action_links_' . WBPPC_PLUGIN_BASENAME,
+    function ( $links ) {
+        $settings_url = admin_url( 'options-general.php?page=wbppc-settings' );
+        $settings_link = '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Settings', 'coinsnap-bitcoin-pay-per-comment' ) . '</a>';
+        array_unshift( $links, $settings_link );
+        return $links;
+    }
+);
 if ( ! defined( 'WBPPC_OPTION_KEY' ) )    { define( 'WBPPC_OPTION_KEY',    'wbppc_settings' ); }
 if ( ! defined( 'WBPPC_REST_NAMESPACE' ) ) { define( 'WBPPC_REST_NAMESPACE', 'wbppc/v1' ); }
 if ( ! defined( 'WBPPC_MIN_PHP' ) )       { define( 'WBPPC_MIN_PHP',       '7.4' ); }
