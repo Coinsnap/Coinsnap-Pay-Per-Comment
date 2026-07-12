@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name:     Bitcoin Pay-per-Comment
- * Plugin URI:      https://coinsnap.io/
+ * Plugin URI:      https://coinsnap.io/modules/bitcoin-pay-per-comment/
  * Description:     Require a Bitcoin/Lightning micropayment before a comment is published. Supports Coinsnap and BTCPay Server.
  * Author:          Coinsnap
  * Author URI:      https://coinsnap.io/
- * Text Domain:     coinsnap-bitcoin-pay-per-comment
+ * Text Domain:        bitcoin-pay-per-comment
  * Domain Path:     /languages
  * Version:         1.0.0
  * Requires PHP:    7.4
@@ -35,7 +35,7 @@ add_filter(
     'plugin_action_links_' . WBPPC_PLUGIN_BASENAME,
     function ( $links ) {
         $settings_url = admin_url( 'options-general.php?page=wbppc-settings' );
-        $settings_link = '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Settings', 'coinsnap-bitcoin-pay-per-comment' ) . '</a>';
+        $settings_link = '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Settings', 'bitcoin-pay-per-comment' ) . '</a>';
         array_unshift( $links, $settings_link );
         return $links;
     }
@@ -92,7 +92,7 @@ add_action( 'plugins_loaded', function (): void {
                 esc_html(
                     sprintf(
                         /* translators: 1: required PHP version, 2: current PHP version */
-                        __( 'Bitcoin Pay-per-Comment requires PHP %1$s or higher. Your server is running PHP %2$s.', 'coinsnap-bitcoin-pay-per-comment' ),
+                        __( 'Bitcoin Pay-per-Comment requires PHP %1$s or higher. Your server is running PHP %2$s.', 'bitcoin-pay-per-comment' ),
                         WBPPC_MIN_PHP,
                         PHP_VERSION
                     )

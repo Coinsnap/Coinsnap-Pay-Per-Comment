@@ -84,7 +84,7 @@ final class Plugin {
             'webhook_key'    => 'wbppc_webhook',
             'table_suffix'   => WBPPC_TABLE_PAYMENTS,
             'rest_namespace' => 'wbppc/v1',
-            'text_domain'    => 'coinsnap-bitcoin-pay-per-comment',
+            'text_domain'    => 'bitcoin-pay-per-comment',
             'plugin_url'     => WBPPC_PLUGIN_URL,
             'plugin_dir'     => WBPPC_PLUGIN_DIR,
         ] );

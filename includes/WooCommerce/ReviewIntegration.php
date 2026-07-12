@@ -61,7 +61,7 @@ class ReviewIntegration {
         echo '<p class="wbppc-review-notice">';
         printf(
             /* translators: %d: satoshi amount */
-            esc_html__( 'A Lightning payment of %d sats is required to publish your review.', 'coinsnap-bitcoin-pay-per-comment' ),
+            esc_html__( 'A Lightning payment of %d sats is required to publish your review.', 'bitcoin-pay-per-comment' ),
             absint( $amount )
         );
         echo '</p>';
@@ -95,13 +95,13 @@ class ReviewIntegration {
         }
 
         $link = '<a href="' . esc_url( admin_url( 'options-general.php?page=wbppc-settings&tab=post-types' ) ) . '">'
-            . esc_html__( 'Post Type Settings', 'coinsnap-bitcoin-pay-per-comment' )
+            . esc_html__( 'Post Type Settings', 'bitcoin-pay-per-comment' )
             . '</a>';
 
         echo '<div class="notice notice-info is-dismissible"><p>';
         printf(
             /* translators: %s: link to Post Type Settings tab */
-            esc_html__( 'WooCommerce is active. To require a Lightning payment for product reviews, enable the "product" type in the %s tab.', 'coinsnap-bitcoin-pay-per-comment' ),
+            esc_html__( 'WooCommerce is active. To require a Lightning payment for product reviews, enable the "product" type in the %s tab.', 'bitcoin-pay-per-comment' ),
             wp_kses_post( $link )
         );
         echo '</p></div>';
