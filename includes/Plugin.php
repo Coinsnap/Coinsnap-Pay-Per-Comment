@@ -79,12 +79,12 @@ final class Plugin {
     /** Prevent direct instantiation. */
     private function __construct() {
         $this->plugin_instance = new PluginInstance( [
-            'plugin_name'    => 'Bitcoin Pay-per-Comment',
+            'plugin_name'    => 'Coinsnap Comment Payments with Bitcoin',
             'option_key'     => WBPPC_OPTION_KEY,
             'webhook_key'    => 'wbppc_webhook',
             'table_suffix'   => WBPPC_TABLE_PAYMENTS,
             'rest_namespace' => 'wbppc/v1',
-            'text_domain'    => 'bitcoin-pay-per-comment',
+            'text_domain'    => 'coinsnap-comment-payments',
             'plugin_url'     => WBPPC_PLUGIN_URL,
             'plugin_dir'     => WBPPC_PLUGIN_DIR,
         ] );

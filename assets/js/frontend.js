@@ -1,5 +1,5 @@
 ﻿/**
- * Bitcoin Pay-per-Comment – Frontend
+ * Coinsnap Comment Payments with Bitcoin – Frontend
  *
  * Responsibilities:
  *  1. Intercept native WordPress comment form submission.

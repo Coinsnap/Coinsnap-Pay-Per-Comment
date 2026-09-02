@@ -1,6 +1,6 @@
-![Coinsnap Bitcoin Pay-per-Comment](https://coinsnap.io/wp-content/uploads/2026/04/Wordpress-Bitcoin-Pay-per-Comment.svg)
+![Coinsnap Comment Payments with Bitcoin](https://coinsnap.io/wp-content/uploads/2026/04/Wordpress-Bitcoin-Pay-per-Comment.svg)
 
-# Coinsnap Bitcoin Pay-per-Comment
+# Coinsnap Comment Payments with Bitcoin
 
 * Contributors: coinsnap
 * Tags: bitcoin, lightning, comments, micropayment, btcpay, coinsnap, payment gateway, accept bitcoin, bitcoin plugin, bitcoin payment processor, cryptocurrency
@@ -15,7 +15,7 @@ Require a Bitcoin/Lightning micropayment before a comment is published. Supports
 
 ## Description
 
-### Gate Comments with Bitcoin Payments using Coinsnap Bitcoin Pay-per-Comment!
+### Gate Comments with Bitcoin Payments using Coinsnap!
 
 Require a small Bitcoin or Lightning Network micropayment before a comment is published on your WordPress site. When a visitor submits a comment, a payment modal appears with the Coinsnap or BTCPay checkout embedded directly on the page — no redirect, no friction. Once payment is confirmed via webhook, the comment is automatically approved and published.
 
@@ -24,7 +24,7 @@ Payment processing is handled securely via **Coinsnap** or your own **BTCPay Ser
 ### Requirements:
 
 * A WordPress website (version 6.2 or higher)
-* The Coinsnap Bitcoin Pay-per-Comment plugin
+* The Coinsnap Comment Payments with Bitcoin plugin
 * A [Coinsnap account](https://app.coinsnap.io/register) **or** your own BTCPay Server
 
 ### Key Features:
@@ -46,7 +46,7 @@ Payment processing is handled securely via **Coinsnap** or your own **BTCPay Ser
 * **Coinsnap** — Sign up at [app.coinsnap.io](https://app.coinsnap.io/register), get your Store ID and API Key, and you're ready. No server required.
 * **BTCPay Server** — Connect to your own BTCPay Server using the one-click API Key generation wizard.
 
-### Why Coinsnap Bitcoin Pay-per-Comment?
+### Why Coinsnap Comment Payments with Bitcoin?
 
 * Open source and free
 * No programming knowledge required
@@ -59,7 +59,7 @@ Payment processing is handled securely via **Coinsnap** or your own **BTCPay Ser
 
 * Product page: [https://coinsnap.io/](https://coinsnap.io/)
 * Documentation: [https://docs.coinsnap.io/](https://docs.coinsnap.io/)
-* GitHub: [https://github.com/Coinsnap/coinsnap-bitcoin-pay-per-comment](https://github.com/Coinsnap/coinsnap-bitcoin-pay-per-comment)
+* GitHub: [https://github.com/Coinsnap/coinsnap-comment-payments-bitcoin](https://github.com/Coinsnap/coinsnap-comment-payments-bitcoin)
 
 ### Documentation:
 
@@ -72,7 +72,7 @@ Payment processing is handled securely via **Coinsnap** or your own **BTCPay Ser
 
 ## 1. Install from the GitHub page ##
 
-Download the Coinsnap Bitcoin Pay-per-Comment plugin from the [Coinsnap GitHub page](https://github.com/Coinsnap/coinsnap-bitcoin-pay-per-comment).
+Download the Coinsnap Comment Payments with Bitcoin plugin from the [Coinsnap GitHub page](https://github.com/Coinsnap/coinsnap-comment-payments-bitcoin).
 
 Find the green button labeled **Code**. When you click on it, the menu opens and **Download ZIP** appears. Download the latest version to your computer.
 
@@ -80,7 +80,7 @@ Then use the **Upload plugin** function in WordPress: go to **Plugins → Add Ne
 
 ### 1.1. Configure the Plugin ###
 
-After activation, go to **Settings → Bitcoin Pay-per-Comment** in the WordPress admin.
+After activation, go to **Settings → Coinsnap Comment Payments with Bitcoin** in the WordPress admin.
 
 **Using Coinsnap:**
 
@@ -108,7 +108,7 @@ Open any gated post while logged out (or in a private browser window). Submit a 
 
 ## 2. Install from the WordPress Plugin Directory ##
 
-Search for **Bitcoin Pay-per-Comment** under **Plugins → Add New Plugin** in your WordPress admin. Click **Install Now**, then **Activate**.
+Search for **Coinsnap Comment Payments with Bitcoin** under **Plugins → Add New Plugin** in your WordPress admin. Click **Install Now**, then **Activate**.
 
 From here on you can follow steps 1.1 to 1.3 and you will be ready to gate your comments with Bitcoin payments in no time!
 
@@ -116,7 +116,7 @@ From here on you can follow steps 1.1 to 1.3 and you will be ready to gate your 
 
 Follow updates on the plugin's GitHub page:
 
-[https://github.com/Coinsnap/coinsnap-bitcoin-pay-per-comment](https://github.com/Coinsnap/coinsnap-bitcoin-pay-per-comment)
+[https://github.com/Coinsnap/coinsnap-comment-payments-bitcoin](https://github.com/Coinsnap/coinsnap-comment-payments-bitcoin)
 
 # Frequently Asked Questions #
 

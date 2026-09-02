@@ -83,19 +83,19 @@ class FrontendAssets {
 
                 // UI strings (all translated, escaped server-side).
                 'i18n'            => [
-                    'awaitingPayment'  => esc_html__( 'Awaiting Lightning Payment', 'bitcoin-pay-per-comment' ),
-                    'scanOrClick'      => esc_html__( 'Scan with your Lightning wallet, or tap the button below.', 'bitcoin-pay-per-comment' ),
-                    'openWallet'       => esc_html__( 'Open Lightning Wallet', 'bitcoin-pay-per-comment' ),
-                    'copyLink'         => esc_html__( 'Copy Payment Link', 'bitcoin-pay-per-comment' ),
-                    'copied'           => esc_html__( 'Copied!', 'bitcoin-pay-per-comment' ),
-                    'waitingPayment'   => esc_html__( 'Waiting for payment…', 'bitcoin-pay-per-comment' ),
-                    'paymentConfirmed' => esc_html__( 'Payment confirmed! Your comment will appear shortly.', 'bitcoin-pay-per-comment' ),
-                    'paymentExpired'   => esc_html__( 'Payment expired. Please submit your comment again.', 'bitcoin-pay-per-comment' ),
-                    'paymentFailed'    => esc_html__( 'Payment failed. Please try again.', 'bitcoin-pay-per-comment' ),
-                    'close'            => esc_html__( 'Close', 'bitcoin-pay-per-comment' ),
-                    'posting'          => esc_html__( 'Processing…', 'bitcoin-pay-per-comment' ),
-                    'sats'             => esc_html__( 'sats', 'bitcoin-pay-per-comment' ),
-                    'unexpectedError'  => esc_html__( 'An unexpected error occurred. Please try again.', 'bitcoin-pay-per-comment' ),
+                    'awaitingPayment'  => esc_html__( 'Awaiting Lightning Payment', 'coinsnap-comment-payments' ),
+                    'scanOrClick'      => esc_html__( 'Scan with your Lightning wallet, or tap the button below.', 'coinsnap-comment-payments' ),
+                    'openWallet'       => esc_html__( 'Open Lightning Wallet', 'coinsnap-comment-payments' ),
+                    'copyLink'         => esc_html__( 'Copy Payment Link', 'coinsnap-comment-payments' ),
+                    'copied'           => esc_html__( 'Copied!', 'coinsnap-comment-payments' ),
+                    'waitingPayment'   => esc_html__( 'Waiting for payment…', 'coinsnap-comment-payments' ),
+                    'paymentConfirmed' => esc_html__( 'Payment confirmed! Your comment will appear shortly.', 'coinsnap-comment-payments' ),
+                    'paymentExpired'   => esc_html__( 'Payment expired. Please submit your comment again.', 'coinsnap-comment-payments' ),
+                    'paymentFailed'    => esc_html__( 'Payment failed. Please try again.', 'coinsnap-comment-payments' ),
+                    'close'            => esc_html__( 'Close', 'coinsnap-comment-payments' ),
+                    'posting'          => esc_html__( 'Processing…', 'coinsnap-comment-payments' ),
+                    'sats'             => esc_html__( 'sats', 'coinsnap-comment-payments' ),
+                    'unexpectedError'  => esc_html__( 'An unexpected error occurred. Please try again.', 'coinsnap-comment-payments' ),
                 ],
             ]
         );
