@@ -104,8 +104,8 @@ class CommentHandler {
         // Honeypot check — bots that fill in the hidden field are rejected silently.
         if ( ! SpamGuard::honeypot_passes() ) {
             wp_die(
-                esc_html__( 'Submission rejected. Please refresh the page and try again.', 'coinsnap-comment-payments' ),
-                esc_html__( 'Submission Error', 'coinsnap-comment-payments' ),
+                esc_html__( 'Submission rejected. Please refresh the page and try again.', 'coinsnap-bitcoin-pay-per-comment' ),
+                esc_html__( 'Submission Error', 'coinsnap-bitcoin-pay-per-comment' ),
                 [ 'response' => 403, 'back_link' => true ]
             );
         }
@@ -125,9 +125,9 @@ class CommentHandler {
             wp_die(
                 esc_html__(
                     'Security check failed. Please refresh the page and try again.',
-                    'coinsnap-comment-payments'
+                    'coinsnap-bitcoin-pay-per-comment'
                 ),
-                esc_html__( 'Security Error', 'coinsnap-comment-payments' ),
+                esc_html__( 'Security Error', 'coinsnap-bitcoin-pay-per-comment' ),
                 [ 'response' => 403, 'back_link' => true ]
             );
         }
@@ -206,7 +206,7 @@ class CommentHandler {
                 throw new \RuntimeException(
                     esc_html__(
                         'The payment provider returned an incomplete invoice response.',
-                        'coinsnap-comment-payments'
+                        'coinsnap-bitcoin-pay-per-comment'
                     )
                 );
             }
@@ -222,7 +222,7 @@ class CommentHandler {
 
             if ( $row_id === 0 ) {
                 throw new \RuntimeException(
-                    esc_html__( 'Could not save the payment record. Please try again.', 'coinsnap-comment-payments' )
+                    esc_html__( 'Could not save the payment record. Please try again.', 'coinsnap-bitcoin-pay-per-comment' )
                 );
             }
 
@@ -233,7 +233,7 @@ class CommentHandler {
                 'amount_sats' => $amount_sats,
                 'message'     => esc_html__(
                     'Please complete the Lightning payment to publish your comment.',
-                    'coinsnap-comment-payments'
+                    'coinsnap-bitcoin-pay-per-comment'
                 ),
             ] );
 

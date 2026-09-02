@@ -66,7 +66,7 @@ class SpamGuard {
         ?>
         <div class="wbppc-hp-wrap" aria-hidden="true"
              style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;">
-            <label for="wbppc_hp"><?php esc_html_e( 'Leave this field empty', 'coinsnap-comment-payments' ); ?></label>
+            <label for="wbppc_hp"><?php esc_html_e( 'Leave this field empty', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
             <input type="text"
                    id="wbppc_hp"
                    name="<?php echo esc_attr( self::HP_FIELD_NAME ); ?>"
@@ -159,7 +159,7 @@ class SpamGuard {
                 'code'    => 'rate_limited',
                 'message' => esc_html__(
                     'Too many requests. Please wait a moment before trying again.',
-                    'coinsnap-comment-payments'
+                    'coinsnap-bitcoin-pay-per-comment'
                 ),
             ],
             429

@@ -48,8 +48,8 @@ class SettingsPage {
 
     public function add_menu_page(): void {
         add_options_page(
-            __( 'Comment Payments', 'coinsnap-comment-payments' ),
-            __( 'Comment Payments', 'coinsnap-comment-payments' ),
+            __( 'Comment Payments', 'coinsnap-bitcoin-pay-per-comment' ),
+            __( 'Comment Payments', 'coinsnap-bitcoin-pay-per-comment' ),
             self::CAPABILITY,
             self::MENU_SLUG,
             [ $this, 'render_page' ]
@@ -74,14 +74,14 @@ class SettingsPage {
         // ── General ────────────────────────────────────────────────────────
         add_settings_section(
             'wbppc_general',
-            __( 'General', 'coinsnap-comment-payments' ),
+            __( 'General', 'coinsnap-bitcoin-pay-per-comment' ),
             '__return_false',
             self::MENU_SLUG
         );
 
         add_settings_field(
             'payment_provider',
-            __( 'Payment Provider', 'coinsnap-comment-payments' ),
+            __( 'Payment Provider', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'field_provider' ],
             self::MENU_SLUG,
             'wbppc_general'
@@ -89,7 +89,7 @@ class SettingsPage {
 
         add_settings_field(
             'default_amount',
-            __( 'Default Amount (sats)', 'coinsnap-comment-payments' ),
+            __( 'Default Amount (sats)', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'field_default_amount' ],
             self::MENU_SLUG,
             'wbppc_general'
@@ -98,14 +98,14 @@ class SettingsPage {
         // ── Email Notifications ────────────────────────────────────────────
         add_settings_section(
             'wbppc_notifications',
-            __( 'Email Notifications', 'coinsnap-comment-payments' ),
+            __( 'Email Notifications', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'section_notifications_description' ],
             self::MENU_SLUG
         );
 
         add_settings_field(
             'notify_admin',
-            __( 'Notify Site Admin', 'coinsnap-comment-payments' ),
+            __( 'Notify Site Admin', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'field_notify_admin' ],
             self::MENU_SLUG,
             'wbppc_notifications'
@@ -113,7 +113,7 @@ class SettingsPage {
 
         add_settings_field(
             'notify_admin_extra',
-            __( 'Additional Recipients', 'coinsnap-comment-payments' ),
+            __( 'Additional Recipients', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'field_notify_admin_extra' ],
             self::MENU_SLUG,
             'wbppc_notifications'
@@ -121,7 +121,7 @@ class SettingsPage {
 
         add_settings_field(
             'notify_author',
-            __( 'Confirm to Comment Author', 'coinsnap-comment-payments' ),
+            __( 'Confirm to Comment Author', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'field_notify_author' ],
             self::MENU_SLUG,
             'wbppc_notifications'
@@ -130,14 +130,14 @@ class SettingsPage {
         // ── Anti-spam / Security ───────────────────────────────────────────
         add_settings_section(
             'wbppc_security',
-            __( 'Anti-Spam &amp; Rate Limiting', 'coinsnap-comment-payments' ),
+            __( 'Anti-Spam &amp; Rate Limiting', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'section_security_description' ],
             self::MENU_SLUG
         );
 
         add_settings_field(
             'rate_limit_max',
-            __( 'Max Requests per Window', 'coinsnap-comment-payments' ),
+            __( 'Max Requests per Window', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'field_rate_limit_max' ],
             self::MENU_SLUG,
             'wbppc_security'
@@ -145,7 +145,7 @@ class SettingsPage {
 
         add_settings_field(
             'rate_limit_window',
-            __( 'Window Duration (seconds)', 'coinsnap-comment-payments' ),
+            __( 'Window Duration (seconds)', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'field_rate_limit_window' ],
             self::MENU_SLUG,
             'wbppc_security'
@@ -154,14 +154,14 @@ class SettingsPage {
         // ── Coinsnap credentials ───────────────────────────────────────────
         add_settings_section(
             'wbppc_coinsnap',
-            __( 'Coinsnap Credentials', 'coinsnap-comment-payments' ),
+            __( 'Coinsnap Credentials', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'section_coinsnap_description' ],
             self::MENU_SLUG
         );
 
         add_settings_field(
             'coinsnap_store_id',
-            __( 'Store ID', 'coinsnap-comment-payments' ),
+            __( 'Store ID', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'field_coinsnap_store_id' ],
             self::MENU_SLUG,
             'wbppc_coinsnap'
@@ -169,7 +169,7 @@ class SettingsPage {
 
         add_settings_field(
             'coinsnap_api_key',
-            __( 'API Key', 'coinsnap-comment-payments' ),
+            __( 'API Key', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'field_coinsnap_api_key' ],
             self::MENU_SLUG,
             'wbppc_coinsnap'
@@ -178,14 +178,14 @@ class SettingsPage {
         // ── BTCPay Server credentials ──────────────────────────────────────
         add_settings_section(
             'wbppc_btcpay',
-            __( 'BTCPay Server Credentials', 'coinsnap-comment-payments' ),
+            __( 'BTCPay Server Credentials', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'section_btcpay_description' ],
             self::MENU_SLUG
         );
 
         add_settings_field(
             'btcpay_host',
-            __( 'Server URL', 'coinsnap-comment-payments' ),
+            __( 'Server URL', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'field_btcpay_host' ],
             self::MENU_SLUG,
             'wbppc_btcpay'
@@ -193,7 +193,7 @@ class SettingsPage {
 
         add_settings_field(
             'btcpay_store_id',
-            __( 'Store ID', 'coinsnap-comment-payments' ),
+            __( 'Store ID', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'field_btcpay_store_id' ],
             self::MENU_SLUG,
             'wbppc_btcpay'
@@ -201,7 +201,7 @@ class SettingsPage {
 
         add_settings_field(
             'btcpay_api_key',
-            __( 'API Key', 'coinsnap-comment-payments' ),
+            __( 'API Key', 'coinsnap-bitcoin-pay-per-comment' ),
             [ $this, 'field_btcpay_api_key' ],
             self::MENU_SLUG,
             'wbppc_btcpay'
@@ -214,7 +214,7 @@ class SettingsPage {
 
     public function render_page(): void {
         if ( ! current_user_can( self::CAPABILITY ) ) {
-            wp_die( esc_html__( 'You do not have permission to access this page.', 'coinsnap-comment-payments' ) );
+            wp_die( esc_html__( 'You do not have permission to access this page.', 'coinsnap-bitcoin-pay-per-comment' ) );
         }
 
         $s     = $this->get_settings();
@@ -226,7 +226,7 @@ class SettingsPage {
             <?php if ( $saved ) : ?>
             <div class="csc-toast" id="csc-save-toast">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                <?php esc_html_e( 'Settings saved successfully', 'coinsnap-comment-payments' ); ?>
+                <?php esc_html_e( 'Settings saved successfully', 'coinsnap-bitcoin-pay-per-comment' ); ?>
             </div>
             <?php endif; ?>
 
@@ -242,13 +242,13 @@ class SettingsPage {
                             <span class="csc-header-icon">
                                 <img src="<?php echo esc_url( COINSNAP_CORE_PLUGIN_URL . 'assets/img/coinsnap-icon.svg' ); ?>" alt="" />
                             </span>
-                            <?php esc_html_e( 'Comment Payments', 'coinsnap-comment-payments' ); ?>
+                            <?php esc_html_e( 'Comment Payments', 'coinsnap-bitcoin-pay-per-comment' ); ?>
                         </h1>
-                        <p class="csc-settings-subtitle"><?php esc_html_e( 'Accept Lightning payments before publishing comments.', 'coinsnap-comment-payments' ); ?></p>
+                        <p class="csc-settings-subtitle"><?php esc_html_e( 'Accept Lightning payments before publishing comments.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
                     </div>
                     <div class="csc-connection-badge" id="csc-connection-badge">
                         <span class="csc-status-dot"></span>
-                        <span class="csc-connection-text"><?php esc_html_e( 'Checking…', 'coinsnap-comment-payments' ); ?></span>
+                        <span class="csc-connection-text"><?php esc_html_e( 'Checking…', 'coinsnap-bitcoin-pay-per-comment' ); ?></span>
                     </div>
                 </div>
 
@@ -257,13 +257,13 @@ class SettingsPage {
                 <!-- Payment Gateway Card -->
                 <div class="csc-card">
                     <div class="csc-card-header">
-                        <h2><?php esc_html_e( 'Payment Gateway', 'coinsnap-comment-payments' ); ?></h2>
-                        <p class="description"><?php esc_html_e( 'Choose your Bitcoin payment provider and enter your credentials.', 'coinsnap-comment-payments' ); ?></p>
+                        <h2><?php esc_html_e( 'Payment Gateway', 'coinsnap-bitcoin-pay-per-comment' ); ?></h2>
+                        <p class="description"><?php esc_html_e( 'Choose your Bitcoin payment provider and enter your credentials.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
                     </div>
                     <div class="csc-card-body">
 
                         <!-- Provider Toggle -->
-                        <div class="csc-provider-toggle" role="radiogroup" aria-label="<?php esc_attr_e( 'Payment provider', 'coinsnap-comment-payments' ); ?>">
+                        <div class="csc-provider-toggle" role="radiogroup" aria-label="<?php esc_attr_e( 'Payment provider', 'coinsnap-bitcoin-pay-per-comment' ); ?>">
                             <input type="radio"
                                 name="<?php echo esc_attr( WBPPC_OPTION_KEY ); ?>[payment_provider]"
                                 id="csc-provider-coinsnap"
@@ -293,31 +293,31 @@ class SettingsPage {
                         <!-- Coinsnap Fields -->
                         <div class="csc-provider-panel" id="csc-panel-coinsnap" data-provider="coinsnap">
                             <div class="csc-field-row">
-                                <label for="wbppc-coinsnap-store-id"><?php esc_html_e( 'Store ID', 'coinsnap-comment-payments' ); ?></label>
+                                <label for="wbppc-coinsnap-store-id"><?php esc_html_e( 'Store ID', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
                                 <input type="text"
                                     id="wbppc-coinsnap-store-id"
                                     name="<?php echo esc_attr( WBPPC_OPTION_KEY ); ?>[coinsnap_store_id]"
                                     value="<?php echo esc_attr( $s['coinsnap_store_id'] ); ?>"
-                                    placeholder="<?php esc_attr_e( 'Enter your Coinsnap Store ID', 'coinsnap-comment-payments' ); ?>"
+                                    placeholder="<?php esc_attr_e( 'Enter your Coinsnap Store ID', 'coinsnap-bitcoin-pay-per-comment' ); ?>"
                                 />
-                                <p class="csc-field-description"><?php esc_html_e( 'Find this in your Coinsnap dashboard under Store Settings.', 'coinsnap-comment-payments' ); ?> <a href="https://app.coinsnap.io" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open dashboard →', 'coinsnap-comment-payments' ); ?></a></p>
+                                <p class="csc-field-description"><?php esc_html_e( 'Find this in your Coinsnap dashboard under Store Settings.', 'coinsnap-bitcoin-pay-per-comment' ); ?> <a href="https://app.coinsnap.io" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open dashboard →', 'coinsnap-bitcoin-pay-per-comment' ); ?></a></p>
                             </div>
                             <div class="csc-field-row">
-                                <label for="wbppc-coinsnap-api-key"><?php esc_html_e( 'API Key', 'coinsnap-comment-payments' ); ?></label>
+                                <label for="wbppc-coinsnap-api-key"><?php esc_html_e( 'API Key', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
                                 <input type="text"
                                     id="wbppc-coinsnap-api-key"
                                     name="<?php echo esc_attr( WBPPC_OPTION_KEY ); ?>[coinsnap_api_key]"
                                     value="<?php echo esc_attr( $s['coinsnap_api_key'] ); ?>"
-                                    placeholder="<?php esc_attr_e( 'Enter your Coinsnap API Key', 'coinsnap-comment-payments' ); ?>"
+                                    placeholder="<?php esc_attr_e( 'Enter your Coinsnap API Key', 'coinsnap-bitcoin-pay-per-comment' ); ?>"
                                 />
-                                <p class="csc-field-description"><?php esc_html_e( 'Your API key from the Coinsnap dashboard.', 'coinsnap-comment-payments' ); ?></p>
+                                <p class="csc-field-description"><?php esc_html_e( 'Your API key from the Coinsnap dashboard.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
                             </div>
                         </div>
 
                         <!-- BTCPay Fields -->
                         <div class="csc-provider-panel" id="csc-panel-btcpay" data-provider="btcpay">
                             <div class="csc-field-row">
-                                <label for="wbppc-btcpay-host"><?php esc_html_e( 'Server URL', 'coinsnap-comment-payments' ); ?></label>
+                                <label for="wbppc-btcpay-host"><?php esc_html_e( 'Server URL', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
                                 <div class="csc-generate-key-wrapper">
                                     <input type="url"
                                         id="wbppc-btcpay-host"
@@ -327,28 +327,28 @@ class SettingsPage {
                                     />
                                     <button type="button" class="csc-btn-generate">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-                                        <?php esc_html_e( 'Generate API Key', 'coinsnap-comment-payments' ); ?>
+                                        <?php esc_html_e( 'Generate API Key', 'coinsnap-bitcoin-pay-per-comment' ); ?>
                                     </button>
                                 </div>
-                                <p class="csc-field-description"><?php esc_html_e( 'Enter your BTCPay Server URL, then click “Generate API Key” to authorize automatically.', 'coinsnap-comment-payments' ); ?></p>
+                                <p class="csc-field-description"><?php esc_html_e( 'Enter your BTCPay Server URL, then click “Generate API Key” to authorize automatically.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
                             </div>
                             <div class="csc-field-row">
-                                <label for="wbppc-btcpay-api-key"><?php esc_html_e( 'API Key', 'coinsnap-comment-payments' ); ?></label>
+                                <label for="wbppc-btcpay-api-key"><?php esc_html_e( 'API Key', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
                                 <input type="text"
                                     id="wbppc-btcpay-api-key"
                                     name="<?php echo esc_attr( WBPPC_OPTION_KEY ); ?>[btcpay_api_key]"
                                     value="<?php echo esc_attr( $s['btcpay_api_key'] ); ?>"
-                                    placeholder="<?php esc_attr_e( 'Auto-filled after authorization', 'coinsnap-comment-payments' ); ?>"
+                                    placeholder="<?php esc_attr_e( 'Auto-filled after authorization', 'coinsnap-bitcoin-pay-per-comment' ); ?>"
                                 />
-                                <p class="csc-field-description"><?php esc_html_e( 'This field is populated automatically when you use the Generate API Key flow above.', 'coinsnap-comment-payments' ); ?></p>
+                                <p class="csc-field-description"><?php esc_html_e( 'This field is populated automatically when you use the Generate API Key flow above.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
                             </div>
                             <div class="csc-field-row">
-                                <label for="wbppc-btcpay-store-id"><?php esc_html_e( 'Store ID', 'coinsnap-comment-payments' ); ?></label>
+                                <label for="wbppc-btcpay-store-id"><?php esc_html_e( 'Store ID', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
                                 <input type="text"
                                     id="wbppc-btcpay-store-id"
                                     name="<?php echo esc_attr( WBPPC_OPTION_KEY ); ?>[btcpay_store_id]"
                                     value="<?php echo esc_attr( $s['btcpay_store_id'] ); ?>"
-                                    placeholder="<?php esc_attr_e( 'Auto-filled after authorization', 'coinsnap-comment-payments' ); ?>"
+                                    placeholder="<?php esc_attr_e( 'Auto-filled after authorization', 'coinsnap-bitcoin-pay-per-comment' ); ?>"
                                 />
                             </div>
                         </div>
@@ -359,11 +359,11 @@ class SettingsPage {
                 <!-- Comment Settings Card -->
                 <div class="csc-card csc-card--compact">
                     <div class="csc-card-header">
-                        <h2><?php esc_html_e( 'Comment Settings', 'coinsnap-comment-payments' ); ?></h2>
+                        <h2><?php esc_html_e( 'Comment Settings', 'coinsnap-bitcoin-pay-per-comment' ); ?></h2>
                     </div>
                     <div class="csc-card-body">
                         <div class="csc-field-row">
-                            <label for="wbppc-default-amount"><?php esc_html_e( 'Default Amount', 'coinsnap-comment-payments' ); ?></label>
+                            <label for="wbppc-default-amount"><?php esc_html_e( 'Default Amount', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
                             <div class="csc-field-input">
                                 <input type="number"
                                     id="wbppc-default-amount"
@@ -373,9 +373,9 @@ class SettingsPage {
                                     step="1"
                                     class="small-text"
                                 />
-                                <span class="csc-field-description"> <?php esc_html_e( 'sats', 'coinsnap-comment-payments' ); ?></span>
+                                <span class="csc-field-description"> <?php esc_html_e( 'sats', 'coinsnap-bitcoin-pay-per-comment' ); ?></span>
                             </div>
-                            <p class="csc-field-description"><?php esc_html_e( 'Satoshis a reader must pay before their comment is published. Default: 21 sats.', 'coinsnap-comment-payments' ); ?></p>
+                            <p class="csc-field-description"><?php esc_html_e( 'Satoshis a reader must pay before their comment is published. Default: 21 sats.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
                         </div>
                     </div>
                 </div>
@@ -383,8 +383,8 @@ class SettingsPage {
                 <!-- Per-Post-Type Settings Card -->
                 <div class="csc-card">
                     <div class="csc-card-header">
-                        <h2><?php esc_html_e( 'Per-Post-Type Settings', 'coinsnap-comment-payments' ); ?></h2>
-                        <p class="description"><?php esc_html_e( 'Configure the Lightning payment requirement separately for each content type. Leave “Require Payment” unchecked to allow free commenting on that type.', 'coinsnap-comment-payments' ); ?></p>
+                        <h2><?php esc_html_e( 'Per-Post-Type Settings', 'coinsnap-bitcoin-pay-per-comment' ); ?></h2>
+                        <p class="description"><?php esc_html_e( 'Configure the Lightning payment requirement separately for each content type. Leave “Require Payment” unchecked to allow free commenting on that type.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
                     </div>
                     <div class="csc-card-body">
                         <?php $this->render_post_types_card(); ?>
@@ -394,12 +394,12 @@ class SettingsPage {
                 <!-- Email Notifications Card -->
                 <div class="csc-card csc-card--compact">
                     <div class="csc-card-header">
-                        <h2><?php esc_html_e( 'Email Notifications', 'coinsnap-comment-payments' ); ?></h2>
-                        <p class="description"><?php esc_html_e( 'Configure email alerts sent when Lightning payments are confirmed.', 'coinsnap-comment-payments' ); ?></p>
+                        <h2><?php esc_html_e( 'Email Notifications', 'coinsnap-bitcoin-pay-per-comment' ); ?></h2>
+                        <p class="description"><?php esc_html_e( 'Configure email alerts sent when Lightning payments are confirmed.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
                     </div>
                     <div class="csc-card-body">
                         <div class="csc-field-row">
-                            <label><?php esc_html_e( 'Notify Site Admin', 'coinsnap-comment-payments' ); ?></label>
+                            <label><?php esc_html_e( 'Notify Site Admin', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
                             <div class="csc-field-input">
                                 <label>
                                     <input type="checkbox"
@@ -407,22 +407,22 @@ class SettingsPage {
                                         value="1"
                                         <?php checked( ! empty( $s['notify_admin'] ) ); ?>
                                     />
-                                    <?php esc_html_e( 'Send an email to the site administrator when a paid comment is confirmed', 'coinsnap-comment-payments' ); ?>
+                                    <?php esc_html_e( 'Send an email to the site administrator when a paid comment is confirmed', 'coinsnap-bitcoin-pay-per-comment' ); ?>
                                 </label>
                             </div>
                         </div>
                         <div class="csc-field-row">
-                            <label for="wbppc-notify-extra"><?php esc_html_e( 'Additional Recipients', 'coinsnap-comment-payments' ); ?></label>
+                            <label for="wbppc-notify-extra"><?php esc_html_e( 'Additional Recipients', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
                             <input type="text"
                                 id="wbppc-notify-extra"
                                 name="<?php echo esc_attr( WBPPC_OPTION_KEY ); ?>[notify_admin_extra]"
                                 value="<?php echo esc_attr( (string) $s['notify_admin_extra'] ); ?>"
                                 placeholder="editor@example.com, support@example.com"
                             />
-                            <p class="csc-field-description"><?php esc_html_e( 'Comma-separated list of additional email addresses to notify. Leave empty to notify only the site admin.', 'coinsnap-comment-payments' ); ?></p>
+                            <p class="csc-field-description"><?php esc_html_e( 'Comma-separated list of additional email addresses to notify. Leave empty to notify only the site admin.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
                         </div>
                         <div class="csc-field-row">
-                            <label><?php esc_html_e( 'Confirm to Author', 'coinsnap-comment-payments' ); ?></label>
+                            <label><?php esc_html_e( 'Confirm to Author', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
                             <div class="csc-field-input">
                                 <label>
                                     <input type="checkbox"
@@ -430,7 +430,7 @@ class SettingsPage {
                                         value="1"
                                         <?php checked( ! empty( $s['notify_author'] ) ); ?>
                                     />
-                                    <?php esc_html_e( 'Send a payment-received confirmation to the comment author (requires author email)', 'coinsnap-comment-payments' ); ?>
+                                    <?php esc_html_e( 'Send a payment-received confirmation to the comment author (requires author email)', 'coinsnap-bitcoin-pay-per-comment' ); ?>
                                 </label>
                             </div>
                         </div>
@@ -440,12 +440,12 @@ class SettingsPage {
                 <!-- Anti-Spam & Rate Limiting Card -->
                 <div class="csc-card csc-card--compact">
                     <div class="csc-card-header">
-                        <h2><?php esc_html_e( 'Anti-Spam &amp; Rate Limiting', 'coinsnap-comment-payments' ); ?></h2>
-                        <p class="description"><?php esc_html_e( 'A honeypot field is always active. Rate limiting controls how many invoice requests a single IP can make per time window.', 'coinsnap-comment-payments' ); ?></p>
+                        <h2><?php esc_html_e( 'Anti-Spam &amp; Rate Limiting', 'coinsnap-bitcoin-pay-per-comment' ); ?></h2>
+                        <p class="description"><?php esc_html_e( 'A honeypot field is always active. Rate limiting controls how many invoice requests a single IP can make per time window.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
                     </div>
                     <div class="csc-card-body">
                         <div class="csc-field-row">
-                            <label for="wbppc-rate-limit-max"><?php esc_html_e( 'Max Requests per Window', 'coinsnap-comment-payments' ); ?></label>
+                            <label for="wbppc-rate-limit-max"><?php esc_html_e( 'Max Requests per Window', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
                             <div class="csc-field-input">
                                 <input type="number"
                                     id="wbppc-rate-limit-max"
@@ -454,10 +454,10 @@ class SettingsPage {
                                     min="1" max="100" step="1" class="small-text"
                                 />
                             </div>
-                            <p class="csc-field-description"><?php esc_html_e( 'Max number of invoice requests allowed per IP within the window. Default: 5.', 'coinsnap-comment-payments' ); ?></p>
+                            <p class="csc-field-description"><?php esc_html_e( 'Max number of invoice requests allowed per IP within the window. Default: 5.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
                         </div>
                         <div class="csc-field-row">
-                            <label for="wbppc-rate-limit-window"><?php esc_html_e( 'Window Duration', 'coinsnap-comment-payments' ); ?></label>
+                            <label for="wbppc-rate-limit-window"><?php esc_html_e( 'Window Duration', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
                             <div class="csc-field-input">
                                 <input type="number"
                                     id="wbppc-rate-limit-window"
@@ -465,7 +465,7 @@ class SettingsPage {
                                     value="<?php echo esc_attr( (string) max( 60, (int) $s['rate_limit_window'] ) ); ?>"
                                     min="60" step="60" class="small-text"
                                 />
-                                <span class="csc-field-description"> <?php esc_html_e( 'seconds. Default: 600 (10 minutes)', 'coinsnap-comment-payments' ); ?></span>
+                                <span class="csc-field-description"> <?php esc_html_e( 'seconds. Default: 600 (10 minutes)', 'coinsnap-bitcoin-pay-per-comment' ); ?></span>
                             </div>
                         </div>
                     </div>
@@ -475,9 +475,9 @@ class SettingsPage {
                 <div class="csc-save-bar">
                     <p class="csc-save-hint">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-                        <?php esc_html_e( 'Changes are applied after saving', 'coinsnap-comment-payments' ); ?>
+                        <?php esc_html_e( 'Changes are applied after saving', 'coinsnap-bitcoin-pay-per-comment' ); ?>
                     </p>
-                    <?php submit_button( __( 'Save Changes', 'coinsnap-comment-payments' ), 'primary', 'submit', false ); ?>
+                    <?php submit_button( __( 'Save Changes', 'coinsnap-bitcoin-pay-per-comment' ), 'primary', 'submit', false ); ?>
                 </div>
 
             </form>
@@ -485,7 +485,7 @@ class SettingsPage {
             <div class="csc-footer-links">
                 <a href="https://coinsnap.io" target="_blank" rel="noopener noreferrer">Coinsnap</a>
                 <span class="csc-sep">&middot;</span>
-                <a href="https://docs.btcpayserver.org" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'BTCPay Server Docs', 'coinsnap-comment-payments' ); ?></a>
+                <a href="https://docs.btcpayserver.org" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'BTCPay Server Docs', 'coinsnap-bitcoin-pay-per-comment' ); ?></a>
             </div>
 
         </div>
@@ -493,26 +493,26 @@ class SettingsPage {
     }
 
     public function section_notifications_description(): void {
-        echo '<p>' . esc_html__( 'Configure email alerts sent when Lightning payments are confirmed.', 'coinsnap-comment-payments' ) . '</p>';
+        echo '<p>' . esc_html__( 'Configure email alerts sent when Lightning payments are confirmed.', 'coinsnap-bitcoin-pay-per-comment' ) . '</p>';
     }
 
     public function section_security_description(): void {
-        echo '<p>' . esc_html__( 'A honeypot field is always active. Rate limiting controls how many invoice requests a single IP can make per time window.', 'coinsnap-comment-payments' ) . '</p>';
+        echo '<p>' . esc_html__( 'A honeypot field is always active. Rate limiting controls how many invoice requests a single IP can make per time window.', 'coinsnap-bitcoin-pay-per-comment' ) . '</p>';
     }
 
     public function section_coinsnap_description(): void {
         echo '<p>'
-            . esc_html__( 'Enter your Coinsnap credentials. Used only when "Coinsnap" is the active provider.', 'coinsnap-comment-payments' )
+            . esc_html__( 'Enter your Coinsnap credentials. Used only when "Coinsnap" is the active provider.', 'coinsnap-bitcoin-pay-per-comment' )
             . ' <a href="https://app.coinsnap.io" target="_blank" rel="noopener noreferrer">'
-            . esc_html__( 'Get your credentials →', 'coinsnap-comment-payments' )
+            . esc_html__( 'Get your credentials →', 'coinsnap-bitcoin-pay-per-comment' )
             . '</a></p>';
     }
 
     public function section_btcpay_description(): void {
         echo '<p>'
-            . esc_html__( 'Enter your BTCPay Server credentials. Used only when "BTCPay Server" is the active provider.', 'coinsnap-comment-payments' )
+            . esc_html__( 'Enter your BTCPay Server credentials. Used only when "BTCPay Server" is the active provider.', 'coinsnap-bitcoin-pay-per-comment' )
             . ' <a href="https://docs.btcpayserver.org" target="_blank" rel="noopener noreferrer">'
-            . esc_html__( 'BTCPay docs →', 'coinsnap-comment-payments' )
+            . esc_html__( 'BTCPay docs →', 'coinsnap-bitcoin-pay-per-comment' )
             . '</a></p>';
     }
 
@@ -527,7 +527,7 @@ class SettingsPage {
             '<label><input type="checkbox" name="%s" value="1"%s> %s</label>',
             esc_attr( WBPPC_OPTION_KEY . '[notify_admin]' ),
             checked( $checked, true, false ),
-            esc_html__( 'Send an email to the site administrator when a paid comment is confirmed', 'coinsnap-comment-payments' )
+            esc_html__( 'Send an email to the site administrator when a paid comment is confirmed', 'coinsnap-bitcoin-pay-per-comment' )
         );
     }
 
@@ -539,7 +539,7 @@ class SettingsPage {
             esc_attr( WBPPC_OPTION_KEY . '[notify_admin_extra]' ),
             esc_attr( $value )
         );
-        echo '<p class="description">' . esc_html__( 'Comma-separated list of additional email addresses to notify. Leave empty to notify only the site admin.', 'coinsnap-comment-payments' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'Comma-separated list of additional email addresses to notify. Leave empty to notify only the site admin.', 'coinsnap-bitcoin-pay-per-comment' ) . '</p>';
     }
 
     public function field_notify_author(): void {
@@ -549,7 +549,7 @@ class SettingsPage {
             '<label><input type="checkbox" name="%s" value="1"%s> %s</label>',
             esc_attr( WBPPC_OPTION_KEY . '[notify_author]' ),
             checked( $checked, true, false ),
-            esc_html__( 'Send a payment-received confirmation to the comment author (requires author email)', 'coinsnap-comment-payments' )
+            esc_html__( 'Send a payment-received confirmation to the comment author (requires author email)', 'coinsnap-bitcoin-pay-per-comment' )
         );
     }
 
@@ -565,7 +565,7 @@ class SettingsPage {
             esc_attr( WBPPC_OPTION_KEY . '[rate_limit_max]' ),
             absint( $value )
         );
-        echo '<p class="description">' . esc_html__( 'Max number of invoice requests allowed per IP within the window below. Default: 5.', 'coinsnap-comment-payments' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'Max number of invoice requests allowed per IP within the window below. Default: 5.', 'coinsnap-bitcoin-pay-per-comment' ) . '</p>';
     }
 
     public function field_rate_limit_window(): void {
@@ -576,8 +576,8 @@ class SettingsPage {
             esc_attr( WBPPC_OPTION_KEY . '[rate_limit_window]' ),
             absint( $value )
         );
-        echo '<span class="description"> ' . esc_html__( 'seconds', 'coinsnap-comment-payments' ) . '</span>';
-        echo '<p class="description">' . esc_html__( 'Sliding window duration in seconds. Default: 600 (10 minutes).', 'coinsnap-comment-payments' ) . '</p>';
+        echo '<span class="description"> ' . esc_html__( 'seconds', 'coinsnap-bitcoin-pay-per-comment' ) . '</span>';
+        echo '<p class="description">' . esc_html__( 'Sliding window duration in seconds. Default: 600 (10 minutes).', 'coinsnap-bitcoin-pay-per-comment' ) . '</p>';
     }
 
     // -----------------------------------------------------------------------
@@ -588,8 +588,8 @@ class SettingsPage {
         $opts    = $this->get_settings();
         $current = $opts['payment_provider'];
         $choices = [
-            'coinsnap' => __( 'Coinsnap', 'coinsnap-comment-payments' ),
-            'btcpay'   => __( 'BTCPay Server', 'coinsnap-comment-payments' ),
+            'coinsnap' => __( 'Coinsnap', 'coinsnap-bitcoin-pay-per-comment' ),
+            'btcpay'   => __( 'BTCPay Server', 'coinsnap-bitcoin-pay-per-comment' ),
         ];
 
         echo '<select name="' . esc_attr( WBPPC_OPTION_KEY . '[payment_provider]' ) . '" id="wbppc_payment_provider" class="wbppc-provider-select">';
@@ -602,7 +602,7 @@ class SettingsPage {
             );
         }
         echo '</select>';
-        echo '<p class="description">' . esc_html__( 'Select which payment backend generates invoices.', 'coinsnap-comment-payments' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'Select which payment backend generates invoices.', 'coinsnap-bitcoin-pay-per-comment' ) . '</p>';
     }
 
     public function field_default_amount(): void {
@@ -613,8 +613,8 @@ class SettingsPage {
             esc_attr( WBPPC_OPTION_KEY . '[default_amount]' ),
             absint( $value )
         );
-        echo '<span class="description"> ' . esc_html__( 'sats', 'coinsnap-comment-payments' ) . '</span>';
-        echo '<p class="description">' . esc_html__( 'Satoshis a reader must pay before their comment is published. Default: 21 sats.', 'coinsnap-comment-payments' ) . '</p>';
+        echo '<span class="description"> ' . esc_html__( 'sats', 'coinsnap-bitcoin-pay-per-comment' ) . '</span>';
+        echo '<p class="description">' . esc_html__( 'Satoshis a reader must pay before their comment is published. Default: 21 sats.', 'coinsnap-bitcoin-pay-per-comment' ) . '</p>';
     }
 
     public function field_coinsnap_store_id(): void {
@@ -633,7 +633,7 @@ class SettingsPage {
             esc_attr( WBPPC_OPTION_KEY . '[coinsnap_api_key]' ),
             esc_attr( $opts['coinsnap_api_key'] )
         );
-        echo '<p class="description">' . esc_html__( 'Your Coinsnap API key.', 'coinsnap-comment-payments' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'Your Coinsnap API key.', 'coinsnap-bitcoin-pay-per-comment' ) . '</p>';
     }
 
     public function field_btcpay_host(): void {
@@ -643,7 +643,7 @@ class SettingsPage {
             esc_attr( WBPPC_OPTION_KEY . '[btcpay_host]' ),
             esc_attr( $opts['btcpay_host'] )
         );
-        echo '<p class="description">' . esc_html__( 'Full URL of your BTCPay Server instance (no trailing slash).', 'coinsnap-comment-payments' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'Full URL of your BTCPay Server instance (no trailing slash).', 'coinsnap-bitcoin-pay-per-comment' ) . '</p>';
     }
 
     public function field_btcpay_store_id(): void {
@@ -690,10 +690,10 @@ class SettingsPage {
         <table class="wp-list-table widefat fixed striped wbppc-post-types-table">
             <thead>
                 <tr>
-                    <th class="column-post-type"><?php esc_html_e( 'Post Type', 'coinsnap-comment-payments' ); ?></th>
-                    <th class="column-enabled wbppc-center"><?php esc_html_e( 'Require Payment', 'coinsnap-comment-payments' ); ?></th>
-                    <th class="column-auto-approve wbppc-center"><?php esc_html_e( 'Auto-approve After Payment', 'coinsnap-comment-payments' ); ?></th>
-                    <th class="column-message"><?php esc_html_e( 'Confirmation Message', 'coinsnap-comment-payments' ); ?></th>
+                    <th class="column-post-type"><?php esc_html_e( 'Post Type', 'coinsnap-bitcoin-pay-per-comment' ); ?></th>
+                    <th class="column-enabled wbppc-center"><?php esc_html_e( 'Require Payment', 'coinsnap-bitcoin-pay-per-comment' ); ?></th>
+                    <th class="column-auto-approve wbppc-center"><?php esc_html_e( 'Auto-approve After Payment', 'coinsnap-bitcoin-pay-per-comment' ); ?></th>
+                    <th class="column-message"><?php esc_html_e( 'Confirmation Message', 'coinsnap-bitcoin-pay-per-comment' ); ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -729,7 +729,7 @@ class SettingsPage {
                             <input type="text"
                                    name="<?php echo esc_attr( $prefix . '[confirmation_message]' ); ?>"
                                    value="<?php echo esc_attr( (string) $row['confirmation_message'] ); ?>"
-                                   placeholder="<?php esc_attr_e( 'Payment confirmed! Your comment will appear shortly.', 'coinsnap-comment-payments' ); ?>"
+                                   placeholder="<?php esc_attr_e( 'Payment confirmed! Your comment will appear shortly.', 'coinsnap-bitcoin-pay-per-comment' ); ?>"
                                    class="large-text" />
                         </td>
                     </tr>
@@ -738,8 +738,8 @@ class SettingsPage {
         </table>
 
         <p class="description" style="margin-top:10px;">
-            <?php esc_html_e( '"Auto-approve" publishes paid comments immediately. When unchecked, the comment stays in the moderation queue for manual review even after payment.', 'coinsnap-comment-payments' ); ?><br />
-            <?php esc_html_e( 'Leave "Confirmation Message" empty to use the default success text.', 'coinsnap-comment-payments' ); ?>
+            <?php esc_html_e( '"Auto-approve" publishes paid comments immediately. When unchecked, the comment stays in the moderation queue for manual review even after payment.', 'coinsnap-bitcoin-pay-per-comment' ); ?><br />
+            <?php esc_html_e( 'Leave "Confirmation Message" empty to use the default success text.', 'coinsnap-bitcoin-pay-per-comment' ); ?>
         </p>
         <?php
     }
@@ -771,7 +771,7 @@ class SettingsPage {
             add_settings_error(
                 self::OPTION_GROUP,
                 'invalid_provider',
-                esc_html__( 'Invalid payment provider selected.', 'coinsnap-comment-payments' )
+                esc_html__( 'Invalid payment provider selected.', 'coinsnap-bitcoin-pay-per-comment' )
             );
             $provider = $current['payment_provider'];
         }
@@ -781,7 +781,7 @@ class SettingsPage {
             add_settings_error(
                 self::OPTION_GROUP,
                 'invalid_amount',
-                esc_html__( 'Default amount must be at least 1 sat.', 'coinsnap-comment-payments' )
+                esc_html__( 'Default amount must be at least 1 sat.', 'coinsnap-bitcoin-pay-per-comment' )
             );
             $amount = $current['default_amount'];
         }
@@ -817,7 +817,7 @@ class SettingsPage {
                 add_settings_error(
                     self::OPTION_GROUP,
                     'invalid_extra_emails',
-                    esc_html__( 'One or more extra notification email addresses are invalid and were removed.', 'coinsnap-comment-payments' )
+                    esc_html__( 'One or more extra notification email addresses are invalid and were removed.', 'coinsnap-bitcoin-pay-per-comment' )
                 );
             }
             $notify_admin_extra = implode( ', ', $valid );

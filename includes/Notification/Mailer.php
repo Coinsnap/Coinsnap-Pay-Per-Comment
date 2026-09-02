@@ -74,7 +74,7 @@ class Mailer {
      */
     private static function send_admin_notification( \WP_Comment $comment, array $opts ): void {
         $post    = get_post( (int) $comment->comment_post_ID );
-        $post_title = $post ? get_the_title( $post ) : __( '(unknown post)', 'coinsnap-comment-payments' );
+        $post_title = $post ? get_the_title( $post ) : __( '(unknown post)', 'coinsnap-bitcoin-pay-per-comment' );
         $post_url   = $post ? get_permalink( $post ) : '';
 
         // Build recipient list: admin email + any extras configured in settings.
@@ -97,7 +97,7 @@ class Mailer {
 
         $subject = sprintf(
             // translators: %s: site name
-            __( '[%s] New paid comment awaiting review', 'coinsnap-comment-payments' ),
+            __( '[%s] New paid comment awaiting review', 'coinsnap-bitcoin-pay-per-comment' ),
             $site_name
         );
 
@@ -113,7 +113,7 @@ class Mailer {
         /* translators: do not translate variable names */
         $body = sprintf(
             // translators: 1: author name, 2: post title, 3: comment excerpt, 4: edit URL, 5: approve URL, 6: post URL
-            __( "A Lightning payment has been confirmed for a new comment.\n\nAuthor : %1\$s\nPost   : %2\$s\nExcerpt: %3\$s\n\nEdit comment  : %4\$s\nQuick approve : %5\$s\nView post     : %6\$s\n", 'coinsnap-comment-payments' ),
+            __( "A Lightning payment has been confirmed for a new comment.\n\nAuthor : %1\$s\nPost   : %2\$s\nExcerpt: %3\$s\n\nEdit comment  : %4\$s\nQuick approve : %5\$s\nView post     : %6\$s\n", 'coinsnap-bitcoin-pay-per-comment' ),
             sanitize_text_field( (string) $comment->comment_author ),
             esc_html( $post_title ),
             wp_trim_words( wp_strip_all_tags( (string) $comment->comment_content ), 20, '…' ),
@@ -152,13 +152,13 @@ class Mailer {
 
         $subject = sprintf(
             // translators: %s: site name
-            __( '[%s] Your comment payment was received', 'coinsnap-comment-payments' ),
+            __( '[%s] Your comment payment was received', 'coinsnap-bitcoin-pay-per-comment' ),
             $site_name
         );
 
         // translators: 1: author first name, 2: post title, 3: comment URL, 4: site name
         $body = sprintf(
-            __( "Hi %1\$s,\n\nYour Lightning payment was confirmed and your comment on \"%2\$s\" has been received.\n\nView it here: %3\$s\n\nThank you,\n%4\$s", 'coinsnap-comment-payments' ),
+            __( "Hi %1\$s,\n\nYour Lightning payment was confirmed and your comment on \"%2\$s\" has been received.\n\nView it here: %3\$s\n\nThank you,\n%4\$s", 'coinsnap-bitcoin-pay-per-comment' ),
             sanitize_text_field( (string) $comment->comment_author ),
             esc_html( $post_title ),
             esc_url( $post_url ),
