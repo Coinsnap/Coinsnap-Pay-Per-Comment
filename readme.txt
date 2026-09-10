@@ -56,7 +56,6 @@ Payment processing is handled securely via **Coinsnap** or your own **BTCPay Ser
 
 * Product page: [https://coinsnap.io/](https://coinsnap.io/)
 * Documentation: [https://docs.coinsnap.io/](https://docs.coinsnap.io/)
-* GitHub: [https://github.com/Coinsnap/coinsnap-comment-payments-bitcoin](https://github.com/Coinsnap/coinsnap-comment-payments-bitcoin)
 
 
 == Installation ==
@@ -67,7 +66,7 @@ Search for **Coinsnap Comment Payments with Bitcoin** under **Plugins ? Add New 
 
 = 2. Install via ZIP Upload =
 
-Download the plugin ZIP from the [GitHub releases page](https://github.com/Coinsnap/coinsnap-comment-payments-bitcoin) and upload it via **Plugins ? Add New Plugin ? Upload Plugin**.
+Download the plugin ZIP file and upload it via **Plugins ? Add New Plugin ? Upload Plugin**.
 
 = 3. Configure the Plugin =
 
