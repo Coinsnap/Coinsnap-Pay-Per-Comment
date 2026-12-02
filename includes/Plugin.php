@@ -2,6 +2,7 @@
 
 namespace WPBitcoinPayPerComment;
 
+use WPBitcoinPayPerComment\Admin\InvoiceNotice;
 use WPBitcoinPayPerComment\Admin\SettingsPage;
 use WPBitcoinPayPerComment\Admin\WebhookConnection;
 use WPBitcoinPayPerComment\Comment\CommentHandler;
@@ -132,6 +133,9 @@ final class Plugin {
 
         // Webhook registration at the payment server (wp-admin page views and the settings page button).
         ( new WebhookConnection() )->register_hooks();
+
+        // Why the payment server did not create the last invoice, for administrators.
+        ( new InvoiceNotice() )->register_hooks();
 
         // REST API — registered unconditionally so it works from any request context.
         $this->payment_status_endpoint->register_hooks();

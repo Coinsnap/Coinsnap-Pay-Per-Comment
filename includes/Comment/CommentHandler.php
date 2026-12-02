@@ -3,6 +3,7 @@
 namespace WPBitcoinPayPerComment\Comment;
 
 use WP_Comment;
+use WPBitcoinPayPerComment\Admin\InvoiceNotice;
 use WPBitcoinPayPerComment\Payment\PaymentRepository;
 use WPBitcoinPayPerComment\Plugin;
 use WPBitcoinPayPerComment\Security\SpamGuard;
@@ -187,7 +188,7 @@ class CommentHandler {
 
             if ( ! Plugin::core_ok() ) {
                 // An older Coinsnap library is loaded: it reads the amount in other units.
-                throw new \RuntimeException(
+                throw new PaymentUnavailable(
                     esc_html__(
                         'The payment provider returned an incomplete invoice response.',
                         'coinsnap-bitcoin-pay-per-comment'
@@ -210,7 +211,15 @@ class CommentHandler {
             );
 
             if ( empty( $invoice['invoice_id'] ) || empty( $invoice['payment_url'] ) ) {
-                throw new \RuntimeException(
+                // Keep the payment server's reason for the administrator; the visitor gets the
+                // general message below.
+                if ( ( $invoice['error'] ?? '' ) === 'invoice_refused' ) {
+                    InvoiceNotice::remember( (int) ( $invoice['status'] ?? 0 ), (string) ( $invoice['message'] ?? '' ) );
+                } else {
+                    InvoiceNotice::remember( 0, '' );
+                }
+
+                throw new PaymentUnavailable(
                     esc_html__(
                         'The payment provider returned an incomplete invoice response.',
                         'coinsnap-bitcoin-pay-per-comment'
@@ -228,10 +237,12 @@ class CommentHandler {
             ] );
 
             if ( $row_id === 0 ) {
-                throw new \RuntimeException(
+                throw new PaymentUnavailable(
                     esc_html__( 'Could not save the payment record. Please try again.', 'coinsnap-bitcoin-pay-per-comment' )
                 );
             }
+
+            InvoiceNotice::forget();
 
             wp_send_json_success( [
                 'comment_id'  => $comment_id,
@@ -248,8 +259,14 @@ class CommentHandler {
             // Clean up the held comment so the user can try again cleanly.
             wp_delete_comment( $comment_id, true );
 
+            // Only this plugin's own messages reach the visitor; anything else that was thrown
+            // (it may name files, hosts or settings) is replaced by a general one.
+            $message = $e instanceof PaymentUnavailable
+                ? $e->getMessage()
+                : __( 'An unexpected error occurred. Please try again.', 'coinsnap-bitcoin-pay-per-comment' );
+
             wp_send_json_error(
-                [ 'message' => esc_html( $e->getMessage() ) ],
+                [ 'message' => esc_html( $message ) ],
                 500
             );
         }

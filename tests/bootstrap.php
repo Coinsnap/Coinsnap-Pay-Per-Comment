@@ -271,6 +271,9 @@ function wp_mail( ...$a ) {
 	$GLOBALS['t_mail'][] = $a;
 	return true;
 }
+function wp_date( $format, $ts = null ) {
+	return gmdate( 'Y-m-d H:i', (int) $ts );
+}
 function get_the_title( $p ) {
 	return 'Post';
 }
