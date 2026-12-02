@@ -5,7 +5,7 @@
 * Contributors: coinsnap
 * Tags: bitcoin, lightning, comments, micropayment, btcpay, coinsnap, payment gateway, accept bitcoin, bitcoin plugin, bitcoin payment processor, cryptocurrency
 * Requires at least: 6.2
-* Tested up to: 7.0
+* Tested up to: 7.1
 * Requires PHP: 7.4
 * Stable tag: 1.0.0
 * License: GPL2
