@@ -8,12 +8,12 @@ defined( 'ABSPATH' ) || exit();
 
 /**
  * Listens for the 'wbppc_webhook_received' action and applies business logic:
- *   1. Resolves the internal status from the provider event.
- *   2. Updates the wp_comment_payments record.
- *   3. If paid: optionally auto-approves the comment (per admin setting).
- *   4. Fires comment_post so notification and moderation plugins can react.
+ *   1. If paid: marks the wp_comment_payments record paid, once.
+ *   2. Optionally auto-approves the comment (per admin setting).
+ *   3. Fires comment_post so notification and moderation plugins can react.
+ *   4. If not paid: closes a record that is still waiting (expired / failed).
  *
- * An idempotency transient prevents double-processing the same invoice.
+ * The status poll uses the same confirm_paid(), so a payment is acted on once.
  */
 class WebhookProcessor {
 
@@ -45,38 +45,47 @@ class WebhookProcessor {
             return;
         }
 
-        $status = self::resolve_status( $type, $paid );
-
-        // Persist the new status.
-        PaymentRepository::update_status( $invoice_id, $status );
-
-        if ( $status !== 'paid' ) {
+        if ( $paid ) {
+            self::confirm_paid( $invoice_id );
             return;
         }
 
-        // ── Idempotency guard ─────────────────────────────────────────────
-        $transient_key = 'wbppc_approved_' . md5( $invoice_id );
-        if ( get_transient( $transient_key ) ) {
-            return;
-        }
-        set_transient( $transient_key, 1, HOUR_IN_SECONDS );
+        // Not paid: an invoice that is still waiting may close. A paid one never changes.
+        PaymentRepository::close_pending( $invoice_id, self::resolve_status( $type, false ) );
+    }
 
-        // Mark the invoice paid and get the linked comment ID.
-        $comment_id = PaymentRepository::mark_paid( $invoice_id );
-        if ( ! $comment_id || $comment_id <= 0 ) {
-            return;
+    /**
+     * Act on a payment the payment server confirmed: once, whoever sees it first (the webhook
+     * or the status poll).
+     *
+     * @param  string $invoice_id Provider invoice identifier.
+     * @return bool   True if this call recorded the payment.
+     */
+    public static function confirm_paid( string $invoice_id ): bool {
+        // The database lets exactly one caller through, so a repeated or replayed webhook does
+        // not publish the comment again or send a second e-mail.
+        if ( ! PaymentRepository::mark_paid_once( $invoice_id ) ) {
+            return false;
+        }
+
+        $record     = PaymentRepository::get_by_invoice_id( $invoice_id );
+        $comment_id = $record ? (int) $record['comment_id'] : 0;
+        if ( $comment_id <= 0 ) {
+            return true;
         }
 
         $comment = get_comment( $comment_id );
         if ( $comment === null ) {
-            return;
+            return true;
         }
 
         // Determine approval mode per post type.
         $post_type    = get_post_type( (int) $comment->comment_post_ID ) ?: 'post';
         $auto_approve = (bool) PostTypeSettings::get( $post_type, 'auto_approve', true );
 
-        if ( $auto_approve ) {
+        // Only a comment still held for payment is published. One the merchant has marked as
+        // spam or moved to the trash in the meantime stays where the merchant put it.
+        if ( $auto_approve && (string) $comment->comment_approved === '0' ) {
             wp_set_comment_status( $comment_id, 'approve' );
             $comment_approved = 1;
         } else {
@@ -95,6 +104,8 @@ class WebhookProcessor {
 
         // Fire WBPPC-specific action so Mailer and other extensions can react.
         do_action( 'wbppc_payment_confirmed', $comment_id, $comment );
+
+        return true;
     }
 
     // -----------------------------------------------------------------------

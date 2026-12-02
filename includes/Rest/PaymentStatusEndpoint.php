@@ -5,8 +5,8 @@ namespace WPBitcoinPayPerComment\Rest;
 use WP_REST_Request;
 use WP_REST_Response;
 use WPBitcoinPayPerComment\Payment\PaymentRepository;
+use WPBitcoinPayPerComment\Payment\WebhookProcessor;
 use WPBitcoinPayPerComment\Plugin;
-use WPBitcoinPayPerComment\Settings\PostTypeSettings;
 
 defined( 'ABSPATH' ) || exit();
 
@@ -117,16 +117,10 @@ class PaymentStatusEndpoint {
             $status  = $paid ? 'paid' : $this->normalise_status( $raw_status );
 
             if ( $paid ) {
-                $comment_id = PaymentRepository::mark_paid( $invoice_id );
-                if ( $comment_id && $comment_id > 0 ) {
-                    $post_type    = get_post_type( (int) get_comment_field( 'comment_post_ID', $comment_id ) ) ?: 'post';
-                    $auto_approve = (bool) PostTypeSettings::get( $post_type, 'auto_approve', true );
-                    if ( $auto_approve ) {
-                        wp_set_comment_status( $comment_id, 'approve' );
-                    }
-                }
+                // Same path as the webhook: published and notified once, whoever is first.
+                WebhookProcessor::confirm_paid( $invoice_id );
             } elseif ( in_array( $status, [ 'expired', 'failed' ], true ) ) {
-                PaymentRepository::update_status( $invoice_id, $status );
+                PaymentRepository::close_pending( $invoice_id, $status );
             }
 
             return new WP_REST_Response( [
