@@ -41,9 +41,6 @@ class SettingsPage {
 			'theme'                        => 'light',
 			'log_level'                    => 'error',
 			'disable_webhook_verification' => false,
-			'bitcoin_discount_enabled'     => false,
-			'bitcoin_discount_type'        => 'percentage',
-			'bitcoin_discount_value'       => 0.0,
 		);
 
 		$opts = get_option( $inst->option_key(), array() );
@@ -51,7 +48,11 @@ class SettingsPage {
 			$opts = array();
 		}
 
-		return array_merge( $defaults, $opts );
+		$settings = array_merge( $defaults, $opts );
+		// Webhook signatures are always checked. The old debug switch is ignored, so a value saved by
+		// an earlier version can't leave a consuming plugin accepting unsigned "paid" webhooks.
+		$settings['disable_webhook_verification'] = false;
+		return $settings;
 	}
 
 	/**
@@ -204,7 +205,7 @@ class SettingsPage {
 			__( 'Coinsnap API Key', 'coinsnap-core' ),
 			function () use ( $inst, $option_key ) {
 				$s = self::get_settings_for( $inst );
-				echo '<input type="text" class="regular-text" name="' . esc_attr( $option_key ) . '[coinsnap_api_key]" value="' . esc_attr( $s['coinsnap_api_key'] ) . '" />';
+				self::render_key_field( $option_key, 'coinsnap_api_key', (string) $s['coinsnap_api_key'] );
 			},
 			$settings_page,
 			$inst->get( 'menu_slug' ) . '_coinsnap'
@@ -238,7 +239,7 @@ class SettingsPage {
 			__( 'BTCPay API Key', 'coinsnap-core' ),
 			function () use ( $inst, $option_key ) {
 				$s = self::get_settings_for( $inst );
-				echo '<input type="text" class="regular-text" name="' . esc_attr( $option_key ) . '[btcpay_api_key]" value="' . esc_attr( $s['btcpay_api_key'] ) . '" />';
+				self::render_key_field( $option_key, 'btcpay_api_key', (string) $s['btcpay_api_key'] );
 			},
 			$settings_page,
 			$inst->get( 'menu_slug' ) . '_btcpay'
@@ -287,18 +288,41 @@ class SettingsPage {
 	}
 
 	/**
-	 * Return discount settings array for a plugin instance.
-	 *
-	 * @param PluginInstance $inst Plugin instance.
-	 * @return array { enabled: bool, type: string, value: float }
+	 * Placeholder for a key field: the last characters of the saved key, or the given hint.
 	 */
-	public static function get_discount_settings( PluginInstance $inst ): array {
-		$s = self::get_settings_for( $inst );
-		return array(
-			'enabled' => ! empty( $s['bitcoin_discount_enabled'] ),
-			'type'    => $s['bitcoin_discount_type'] ?? 'percentage',
-			'value'   => (float) ( $s['bitcoin_discount_value'] ?? 0.0 ),
-		);
+	private static function key_placeholder( string $stored, string $fallback ): string {
+		return '' === $stored ? $fallback : sprintf( '•••• %s', substr( $stored, -4 ) );
+	}
+
+	/**
+	 * The stored key is never printed; an empty field keeps it.
+	 */
+	private static function render_key_field( string $option_key, string $field, string $stored ): void {
+		echo '<input type="password" class="regular-text" autocomplete="new-password" name="' . esc_attr( $option_key ) . '[' . esc_attr( $field ) . ']" value="" />';
+		if ( '' !== $stored ) {
+			echo '<p class="description">' . esc_html(
+				sprintf(
+					/* translators: %s: last characters of the stored API key */
+					__( 'A key ending in %s is saved. Leave empty to keep it.', 'coinsnap-core' ),
+					substr( $stored, -4 )
+				)
+			) . '</p>';
+		}
+	}
+
+	/**
+	 * Empty key fields keep the stored keys; a BTCPay key is never kept for a different server.
+	 */
+	private static function keep_stored_keys( PluginInstance $inst, array $input, array $sanitized ): array {
+		$old = self::get_settings_for( $inst );
+		if ( array_key_exists( 'coinsnap_api_key', $input ) && '' === trim( (string) $input['coinsnap_api_key'] ) ) {
+			$sanitized['coinsnap_api_key'] = (string) ( $old['coinsnap_api_key'] ?? '' );
+		}
+		if ( array_key_exists( 'btcpay_api_key', $input ) && '' === trim( (string) $input['btcpay_api_key'] ) ) {
+			$new_host = isset( $input['btcpay_host'] ) ? sanitize_url( (string) $input['btcpay_host'] ) : (string) ( $old['btcpay_host'] ?? '' );
+			$sanitized['btcpay_api_key'] = ( $new_host === (string) ( $old['btcpay_host'] ?? '' ) ) ? (string) ( $old['btcpay_api_key'] ?? '' ) : '';
+		}
+		return $sanitized;
 	}
 
 	/**
@@ -316,10 +340,8 @@ class SettingsPage {
 			'payment_provider',
 			'coinsnap_api_key',
 			'coinsnap_store_id',
-			'coinsnap_webhook_secret',
 			'btcpay_api_key',
 			'btcpay_store_id',
-			'btcpay_webhook_secret',
 			'log_level',
 		);
 
@@ -328,6 +350,7 @@ class SettingsPage {
 				$sanitized[ $field ] = sanitize_text_field( $input[ $field ] );
 			}
 		}
+		$sanitized = self::keep_stored_keys( $inst, $input, $sanitized );
 
 		// Sanitize URL fields.
 		$url_fields = array( 'coinsnap_api_base', 'btcpay_host' );
@@ -347,19 +370,8 @@ class SettingsPage {
 			$sanitized['ngrok_url'] = esc_url_raw( $input['ngrok_url'] );
 		}
 
-		// Sanitize boolean fields.
-		$sanitized['disable_webhook_verification'] = isset( $input['disable_webhook_verification'] ) && $input['disable_webhook_verification'];
-
-		// Sanitize Bitcoin Discount fields.
-		$sanitized['bitcoin_discount_enabled'] = ! empty( $input['bitcoin_discount_enabled'] );
-		if ( isset( $input['bitcoin_discount_type'] ) ) {
-			$sanitized['bitcoin_discount_type'] = in_array( $input['bitcoin_discount_type'], array( 'percentage', 'fixed' ), true )
-				? $input['bitcoin_discount_type']
-				: 'percentage';
-		}
-		if ( isset( $input['bitcoin_discount_value'] ) ) {
-			$sanitized['bitcoin_discount_value'] = max( 0.0, (float) $input['bitcoin_discount_value'] );
-		}
+		// Webhook verification can't be turned off (see get_settings_for()).
+		$sanitized['disable_webhook_verification'] = false;
 
 		// Clear connection transients so next admin page load re-checks.
 		$old        = self::get_settings_for( $inst );
@@ -473,13 +485,15 @@ class SettingsPage {
 							</div>
 							<div class="csc-field-row">
 								<label for="csc-coinsnap-api-key"><?php esc_html_e( 'API Key', 'coinsnap-core' ); ?></label>
-								<input type="text"
+								<?php // The stored key is never printed; an empty field keeps it. ?>
+								<input type="password"
 									id="csc-coinsnap-api-key"
 									name="<?php echo esc_attr( $option_key ); ?>[coinsnap_api_key]"
-									value="<?php echo esc_attr( $s['coinsnap_api_key'] ); ?>"
-									placeholder="<?php esc_attr_e( 'Enter your Coinsnap API Key', 'coinsnap-core' ); ?>"
+									value=""
+									autocomplete="new-password"
+									placeholder="<?php echo esc_attr( self::key_placeholder( (string) $s['coinsnap_api_key'], __( 'Enter your Coinsnap API Key', 'coinsnap-core' ) ) ); ?>"
 								/>
-								<p class="csc-field-description"><?php esc_html_e( 'Your API key from the Coinsnap dashboard.', 'coinsnap-core' ); ?></p>
+								<p class="csc-field-description"><?php esc_html_e( 'Your API key from the Coinsnap dashboard. Leave empty to keep the saved key.', 'coinsnap-core' ); ?></p>
 							</div>
 						</div>
 
@@ -503,11 +517,12 @@ class SettingsPage {
 							</div>
 							<div class="csc-field-row">
 								<label for="csc-btcpay-api-key"><?php esc_html_e( 'API Key', 'coinsnap-core' ); ?></label>
-								<input type="text"
+								<input type="password"
 									id="csc-btcpay-api-key"
 									name="<?php echo esc_attr( $option_key ); ?>[btcpay_api_key]"
-									value="<?php echo esc_attr( $s['btcpay_api_key'] ); ?>"
-									placeholder="<?php esc_attr_e( 'Auto-filled after authorization', 'coinsnap-core' ); ?>"
+									value=""
+									autocomplete="new-password"
+									placeholder="<?php echo esc_attr( self::key_placeholder( (string) $s['btcpay_api_key'], __( 'Auto-filled after authorization', 'coinsnap-core' ) ) ); ?>"
 								/>
 								<p class="csc-field-description"><?php esc_html_e( 'This field is populated automatically when you use the Generate API Key flow above.', 'coinsnap-core' ); ?></p>
 							</div>
@@ -576,18 +591,6 @@ class SettingsPage {
 								<p class="csc-field-description"><?php esc_html_e( 'Force re-registration of the webhook with the payment provider. Use if webhooks are not being received.', 'coinsnap-core' ); ?></p>
 							</div>
 						</div>
-						<div class="csc-field-row">
-							<label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-								<input type="checkbox"
-									id="csc-disable-webhook-verification"
-									name="<?php echo esc_attr( $option_key ); ?>[disable_webhook_verification]"
-									value="1"
-									<?php checked( ! empty( $s['disable_webhook_verification'] ) ); ?>
-								/>
-								<?php esc_html_e( 'Disable Webhook Verification', 'coinsnap-core' ); ?>
-							</label>
-							<p class="csc-field-description"><?php esc_html_e( 'Skip webhook signature verification. Use only for debugging — disable in production after testing.', 'coinsnap-core' ); ?></p>
-						</div>
 						<?php
 							$is_local = strpos( get_site_url(), 'localhost' ) !== false || strpos( get_site_url(), '.ddev.site' ) !== false || strpos( get_site_url(), '.local' ) !== false;
 							if ( $is_local ) :
@@ -606,65 +609,6 @@ class SettingsPage {
 					</div>
 				</div>
 				<?php endif; ?>
-
-				<!-- Bitcoin Discount Card -->
-				<div class="csc-card">
-					<div class="csc-card-header">
-						<h2><?php esc_html_e( 'Bitcoin Discount', 'coinsnap-core' ); ?></h2>
-						<p class="description"><?php esc_html_e( 'Offer a discount when customers pay with Bitcoin.', 'coinsnap-core' ); ?></p>
-					</div>
-					<div class="csc-card-body">
-						<div class="csc-field-row">
-							<label class="csc-discount-toggle">
-								<input type="checkbox"
-									id="csc-bitcoin-discount-enabled"
-									name="<?php echo esc_attr( $option_key ); ?>[bitcoin_discount_enabled]"
-									value="1"
-									<?php checked( ! empty( $s['bitcoin_discount_enabled'] ) ); ?>
-								/>
-								<?php esc_html_e( 'Enable Bitcoin Discount', 'coinsnap-core' ); ?>
-							</label>
-						</div>
-						<div id="csc-discount-fields" class="<?php echo empty( $s['bitcoin_discount_enabled'] ) ? 'csc-discount-fields--hidden' : ''; ?>">
-							<div class="csc-field-row">
-								<div class="csc-discount-inline">
-									<div class="csc-discount-inline__col">
-										<label for="csc-bitcoin-discount-type"><?php esc_html_e( 'Discount Type', 'coinsnap-core' ); ?></label>
-										<select id="csc-bitcoin-discount-type"
-											name="<?php echo esc_attr( $option_key ); ?>[bitcoin_discount_type]"
-											class="csc-discount-select">
-											<option value="percentage" <?php selected( $s['bitcoin_discount_type'] ?? 'percentage', 'percentage' ); ?>><?php esc_html_e( 'Percentage (%)', 'coinsnap-core' ); ?></option>
-											<option value="fixed" <?php selected( $s['bitcoin_discount_type'] ?? 'percentage', 'fixed' ); ?>><?php esc_html_e( 'Fixed Amount', 'coinsnap-core' ); ?></option>
-										</select>
-									</div>
-									<div class="csc-discount-inline__col">
-										<label for="csc-bitcoin-discount-value"><?php esc_html_e( 'Value', 'coinsnap-core' ); ?></label>
-										<input type="number"
-											id="csc-bitcoin-discount-value"
-											name="<?php echo esc_attr( $option_key ); ?>[bitcoin_discount_value]"
-											value="<?php echo esc_attr( (string) ( $s['bitcoin_discount_value'] ?? 0 ) ); ?>"
-											min="0"
-											step="0.01"
-											class="csc-discount-value-input"
-										/>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<script>
-				( function() {
-					var chk    = document.getElementById( 'csc-bitcoin-discount-enabled' );
-					var fields = document.getElementById( 'csc-discount-fields' );
-					if ( chk && fields ) {
-						chk.addEventListener( 'change', function() {
-							fields.classList.toggle( 'csc-discount-fields--hidden', ! chk.checked );
-						} );
-					}
-				} )();
-				</script>
 
 				<!-- Sticky Save Bar -->
 				<div class="csc-save-bar">

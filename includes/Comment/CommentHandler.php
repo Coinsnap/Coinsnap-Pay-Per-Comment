@@ -185,20 +185,27 @@ class CommentHandler {
             $amount_sats = max( 1, (int) ( $opts['default_amount'] ?? 21 ) );
             $slug        = sanitize_key( (string) ( $opts['payment_provider'] ?? 'coinsnap' ) );
 
+            if ( ! Plugin::core_ok() ) {
+                // An older Coinsnap library is loaded: it reads the amount in other units.
+                throw new \RuntimeException(
+                    esc_html__(
+                        'The payment provider returned an incomplete invoice response.',
+                        'coinsnap-bitcoin-pay-per-comment'
+                    )
+                );
+            }
+
             $provider = Plugin::instance()->get_provider();
 
-            // The vendor's create_invoice() works in "minor units" (÷ 100 internally).
-            // For SATS this means "centisats" → we multiply by 100 so the API
-            // ultimately receives the raw satoshi value (e.g. 21 sats → pass 2100).
+            // The library sends SATS as whole satoshis (only fiat amounts are in minor units).
             $invoice = $provider->create_invoice(
                 $post_id,
-                $amount_sats * 100,
+                $amount_sats,
                 'SATS',
                 [
-                    'comment_id'   => $comment_id,
-                    'email'        => sanitize_email( (string) $comment->comment_author_email ),
-                    'author'       => sanitize_text_field( (string) $comment->comment_author ),
-                    'redirect_url' => get_permalink( $post_id ) . '#comment-' . $comment_id,
+                    'order_id' => 'comment-' . $comment_id,
+                    'email'    => sanitize_email( (string) $comment->comment_author_email ),
+                    'metadata' => [ 'comment_id' => $comment_id ],
                 ]
             );
 

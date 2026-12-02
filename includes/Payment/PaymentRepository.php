@@ -173,6 +173,26 @@ class PaymentRepository {
         return is_array( $row ) ? $row : null;
     }
 
+    /**
+     * Payments still waiting for their invoice to be paid, created at or after the given time.
+     *
+     * @param  string $since_utc MySQL datetime (UTC).
+     * @return array<int, array<string, mixed>>
+     */
+    public static function pending_since( string $since_utc ): array {
+        global $wpdb;
+
+        $table = esc_sql( self::table() );
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $rows = $wpdb->get_results(
+            $wpdb->prepare( "SELECT invoice_id, amount FROM %i WHERE status = 'pending' AND created_at >= %s", $table, $since_utc ),
+            ARRAY_A
+        );
+
+        return is_array( $rows ) ? $rows : [];
+    }
+
     // -----------------------------------------------------------------------
     // Private helpers
     // -----------------------------------------------------------------------

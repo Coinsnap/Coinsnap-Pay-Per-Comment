@@ -98,6 +98,15 @@ class PaymentStatusEndpoint {
             ] );
         }
 
+        // An older Coinsnap library is loaded (see Plugin::core_ok()): its answer is not relied on.
+        if ( ! Plugin::core_ok() ) {
+            return new WP_REST_Response( [
+                'status'     => 'pending',
+                'paid'       => false,
+                'comment_id' => (int) $record['comment_id'],
+            ] );
+        }
+
         // ── Step 3: ask the live provider ────────────────────────────────────
         try {
             $provider = Plugin::instance()->get_provider();
