@@ -316,10 +316,6 @@ function get_comment( $id, $output = null ) {
 	$c = $GLOBALS['t_comments'][ (int) $id ] ?? null;
 	return ( $c && ARRAY_A === $output ) ? get_object_vars( $c ) : $c;
 }
-function get_comment_field( $field, $id ) {
-	$c = get_comment( $id );
-	return $c ? $c->$field : '';
-}
 function wp_set_comment_status( $id, $status ) {
 	$map = array( 'approve' => '1', 'hold' => '0', 'spam' => 'spam', 'trash' => 'trash' );
 	if ( isset( $GLOBALS['t_comments'][ (int) $id ] ) ) {
