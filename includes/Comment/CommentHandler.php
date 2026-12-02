@@ -50,6 +50,9 @@ class CommentHandler {
 
         // Intercept the post-insertion redirect and return a JSON invoice instead.
         add_filter( 'comment_post_redirect', [ $this, 'send_invoice_response' ], 10, 2 );
+
+        // The REST API creates comments without the hooks above: no unpaid comments that way.
+        add_filter( 'rest_pre_insert_comment', [ $this, 'refuse_unpaid_rest_comment' ], 10, 2 );
     }
 
     // -----------------------------------------------------------------------
@@ -137,6 +140,37 @@ class CommentHandler {
         self::$payment_required = true;
 
         return $comment_data;
+    }
+
+    /**
+     * `rest_pre_insert_comment` filter.
+     *
+     * POST /wp/v2/comments inserts a comment without `preprocess_comment` and without the
+     * redirect this plugin turns into an invoice, so a logged-in user could comment on content
+     * that requires payment without paying. Such a comment is refused; the comment form is the
+     * way to pay. Users who moderate comments can publish any comment anyway and are let through,
+     * like replies written in wp-admin.
+     *
+     * @param  array|\WP_Error $prepared_comment Comment data prepared by the REST controller.
+     * @param  mixed           $request          The REST request (unused).
+     * @return array|\WP_Error
+     */
+    public function refuse_unpaid_rest_comment( $prepared_comment, $request = null ) {
+        if ( ! is_array( $prepared_comment ) ) {
+            return $prepared_comment;
+        }
+
+        $post_id = (int) ( $prepared_comment['comment_post_ID'] ?? 0 );
+
+        if ( $post_id <= 0 || ! $this->is_payment_required_for_post( $post_id ) || current_user_can( 'moderate_comments' ) ) {
+            return $prepared_comment;
+        }
+
+        return new \WP_Error(
+            'wbppc_payment_required',
+            __( 'Comments here require a payment. Please use the comment form on the page.', 'coinsnap-bitcoin-pay-per-comment' ),
+            [ 'status' => 403 ]
+        );
     }
 
     /**
