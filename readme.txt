@@ -3,7 +3,7 @@
 Contributors: coinsnap
 Tags: bitcoin, lightning, comments, micropayment, btcpay
 Tested up to: 7.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 Requires at least: 6.2
 Requires PHP: 7.4
 License: GPL2
@@ -155,6 +155,19 @@ Yes. Enable the WooCommerce post type in **Per-Post-Type Settings** and set an a
 
 === Changelog ===
 
+= 1.0.1 :: 2026-12-02 =
+* Fix: Paid comments are published automatically. In 1.0.0 the payment was recorded but the comment stayed in the moderation queue.
+* Fix: The plugin now registers its webhook with Coinsnap or BTCPay Server, so a payment is also noticed after the visitor has closed the payment window. This also works on a new Coinsnap store that has no webhooks yet.
+* New: The settings page shows whether the webhook is connected and has a "Re-register Webhook" button.
+* Fix: When the payment server refuses the webhook or an invoice, wp-admin shows its reason, for example that the site is not reachable over HTTPS. Visitors still only see a general message.
+* Fix: The admin and author e-mails are sent whichever way a payment is noticed, once per payment.
+* Security: A comment is published only after the payment server itself confirms that the invoice is settled for the amount asked. The content of a webhook is no longer believed, and webhooks need a valid, recent signature.
+* Security: A payment is acted on once. A repeated webhook no longer publishes a comment again that you unpublished, an "expired" message no longer changes a paid payment, and a comment you marked as spam is not published by its payment.
+* Security: Logged-in users can no longer post a comment without paying through the WordPress REST API.
+* Security: Saved API keys are no longer shown on the settings page; leave the field empty to keep the saved key. Keys taken over from another Coinsnap plugin are not shown either.
+* Change: Invoices carry the comment as their order ID ("comment-123"), so you can find them in your Coinsnap or BTCPay Server account.
+* Change: Checking the Coinsnap connection no longer calls an exchange-rate service, so the settings page is not slowed down when that service is unavailable.
+
 = 1.0.0 :: 2026-05-08 =
 * Initial release.
 * Payment gate for comments on any post type via Coinsnap or BTCPay Server.
@@ -171,6 +184,9 @@ Yes. Enable the WooCommerce post type in **Per-Post-Type Settings** and set an a
 
 
 === Upgrade Notice ===
+
+= 1.0.1 =
+Fixes paid comments not being published and adds security checks. After updating, open wp-admin once as an administrator so the webhook is registered (your site must be reachable over HTTPS). Comments paid under 1.0.0 may still be in Comments > Pending: approve them by hand.
 
 = 1.0.0 =
 Initial release.
