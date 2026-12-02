@@ -3,6 +3,7 @@
 namespace WPBitcoinPayPerComment;
 
 use WPBitcoinPayPerComment\Admin\SettingsPage;
+use WPBitcoinPayPerComment\Admin\WebhookConnection;
 use WPBitcoinPayPerComment\Comment\CommentHandler;
 use WPBitcoinPayPerComment\Frontend\FrontendAssets;
 use WPBitcoinPayPerComment\Notification\Mailer;
@@ -128,6 +129,9 @@ final class Plugin {
         add_action( 'wp_ajax_wbppc_btcpay_url_handler', static function () use ( $inst ) {
             AjaxHandlers::handle_btcpay_url( $inst );
         } );
+
+        // Webhook registration at the payment server (wp-admin page views and the settings page button).
+        ( new WebhookConnection() )->register_hooks();
 
         // REST API — registered unconditionally so it works from any request context.
         $this->payment_status_endpoint->register_hooks();

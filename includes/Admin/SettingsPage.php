@@ -353,6 +353,25 @@ class SettingsPage {
                             </div>
                         </div>
 
+                        <!-- Webhook -->
+                        <div class="csc-field-row">
+                            <label><?php esc_html_e( 'Webhook', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
+                            <div class="csc-field-input">
+                                <?php $wbppc_webhook_error = (string) get_option( WebhookConnection::ERROR_OPTION, '' ); ?>
+                                <?php if ( WebhookConnection::is_connected() ) : ?>
+                                    <strong><?php esc_html_e( 'Connected', 'coinsnap-bitcoin-pay-per-comment' ); ?></strong>
+                                <?php else : ?>
+                                    <strong><?php esc_html_e( 'Not connected', 'coinsnap-bitcoin-pay-per-comment' ); ?></strong>
+                                    <?php if ( $wbppc_webhook_error !== '' ) : ?>
+                                        (<?php echo esc_html( $wbppc_webhook_error ); ?>)
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                                <button type="button" class="button" id="csc-reregister-webhook" style="margin-left:10px;"><?php esc_html_e( 'Re-register Webhook', 'coinsnap-bitcoin-pay-per-comment' ); ?></button>
+                                <span id="csc-webhook-status" style="margin-left:10px;"></span>
+                            </div>
+                            <p class="csc-field-description"><?php esc_html_e( 'The payment server calls the webhook when an invoice is paid, so a comment is published even if the visitor closed the payment window. It is registered automatically once the credentials are saved; it needs a site that is reachable over HTTPS.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
+                        </div>
+
                     </div>
                 </div>
 
@@ -879,7 +898,7 @@ class SettingsPage {
             'nonce'             => wp_create_nonce( 'coinsnap-ajax-nonce' ),
             'connection_action' => 'wbppc_connection_handler',
             'btcpay_action'     => 'wbppc_btcpay_url_handler',
-            'webhook_action'    => '',
+            'webhook_action'    => 'wbppc_reregister_webhook',
         ] );
         wp_enqueue_style( 'coinsnap-core-admin' );
         wp_enqueue_script( 'coinsnap-core-admin' );
