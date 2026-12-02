@@ -2,12 +2,15 @@
 
 namespace WPBitcoinPayPerComment;
 
+use WPBitcoinPayPerComment\Admin\InvoiceNotice;
 use WPBitcoinPayPerComment\Admin\SettingsPage;
+use WPBitcoinPayPerComment\Admin\WebhookConnection;
 use WPBitcoinPayPerComment\Comment\CommentHandler;
 use WPBitcoinPayPerComment\Frontend\FrontendAssets;
 use WPBitcoinPayPerComment\Notification\Mailer;
 use WPBitcoinPayPerComment\Rest\PaymentStatusEndpoint;
 use WPBitcoinPayPerComment\Rest\WebhookEndpoint;
+use WPBitcoinPayPerComment\Payment\PaymentRepository;
 use WPBitcoinPayPerComment\Payment\WebhookProcessor;
 use WPBitcoinPayPerComment\Security\SpamGuard;
 use WPBitcoinPayPerComment\WooCommerce\ReviewIntegration;
@@ -15,6 +18,7 @@ use CoinsnapCore\PluginInstance;
 use CoinsnapCore\Admin\AjaxHandlers;
 use CoinsnapCore\Interfaces\PaymentProviderInterface;
 use CoinsnapCore\Util\ProviderFactory;
+use CoinsnapCore\Webhook\InvoiceCheck;
 
 defined( 'ABSPATH' ) || exit();
 
@@ -82,7 +86,13 @@ final class Plugin {
             'plugin_name'    => 'Coinsnap Comment Payments with Bitcoin',
             'option_key'     => WBPPC_OPTION_KEY,
             'webhook_key'    => 'wbppc_webhook',
-            'table_suffix'   => WBPPC_TABLE_PAYMENTS,
+            // Not WBPPC_TABLE_PAYMENTS: that table has this plugin's own columns, and the library's
+            // "was this invoice created here" query on it would fail and refuse every payment. With a
+            // table that does not exist the library relies on its amount record, and this plugin
+            // checks its own table before it asks (WebhookEndpoint, PaymentStatusEndpoint).
+            'table_suffix'   => 'wbppc_core_payments',
+            'menu_slug'      => 'wbppc',
+            'log_file_name'  => 'comment-payments.log',
             'rest_namespace' => 'wbppc/v1',
             'text_domain'    => 'coinsnap-bitcoin-pay-per-comment',
             'plugin_url'     => WBPPC_PLUGIN_URL,
@@ -121,6 +131,12 @@ final class Plugin {
             AjaxHandlers::handle_btcpay_url( $inst );
         } );
 
+        // Webhook registration at the payment server (wp-admin page views and the settings page button).
+        ( new WebhookConnection() )->register_hooks();
+
+        // Why the payment server did not create the last invoice, for administrators.
+        ( new InvoiceNotice() )->register_hooks();
+
         // REST API — registered unconditionally so it works from any request context.
         $this->payment_status_endpoint->register_hooks();
         $this->webhook_endpoint->register_hooks();
@@ -138,6 +154,8 @@ final class Plugin {
         // Run DB migrations on every load in case the plugin was updated manually.
         add_action( 'admin_init', [ $this, 'maybe_upgrade_db' ] );
 
+        add_action( 'admin_notices', [ $this, 'core_notice' ] );
+
     }
 
     // -----------------------------------------------------------------------
@@ -154,8 +172,57 @@ final class Plugin {
         $stored = get_option( 'wbppc_db_version', '0.0.0' );
 
         if ( version_compare( $stored, WBPPC_VERSION, '<' ) ) {
+            if ( '0.0.0' !== $stored && version_compare( $stored, '1.0.1', '<' ) ) {
+                $this->record_open_invoices();
+            }
             Activator::activate();
         }
+    }
+
+    /**
+     * Once, when updating from 1.0.0: give the invoices that are still waiting for payment the
+     * amount record the library now checks a settled invoice against. 1.0.0 created every invoice
+     * in SATS for the amount stored with the payment, so that is what is recorded. Without it a
+     * visitor who was paying during the update could be refused.
+     *
+     * @return void
+     */
+    private function record_open_invoices(): void {
+        if ( ! self::core_ok() ) {
+            return;
+        }
+        foreach ( PaymentRepository::pending_since( gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ) as $row ) {
+            $amount = (int) $row['amount'];
+            if ( $amount > 0 && '' !== (string) $row['invoice_id'] ) {
+                InvoiceCheck::record( $this->plugin_instance, (string) $row['invoice_id'], number_format( $amount, 8, '.', '' ), 'SATS' );
+            }
+        }
+    }
+
+    /**
+     * Whether the loaded coinsnap-core has the payment checks this plugin relies on.
+     *
+     * Only one copy of the library runs per site. If another plugin loaded an older one, amounts
+     * would be sent in other units and a webhook body would be believed, so payments are refused
+     * instead.
+     *
+     * @return bool
+     */
+    public static function core_ok(): bool {
+        return method_exists( '\\CoinsnapCore\\Rest\\WebhookHelper', 'check_request' )
+            && method_exists( '\\CoinsnapCore\\Webhook\\InvoiceCheck', 'record' );
+    }
+
+    /**
+     * Tell administrators why comment payments are switched off (see core_ok()).
+     *
+     * @return void
+     */
+    public function core_notice(): void {
+        if ( self::core_ok() || ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        echo '<div class="notice notice-error"><p>' . esc_html__( 'Coinsnap Comment Payments with Bitcoin: another plugin loaded an older Coinsnap library. Comment payments are switched off until all Coinsnap plugins are updated.', 'coinsnap-bitcoin-pay-per-comment' ) . '</p></div>';
     }
 
     // -----------------------------------------------------------------------

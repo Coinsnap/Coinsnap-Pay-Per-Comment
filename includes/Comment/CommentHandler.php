@@ -3,6 +3,7 @@
 namespace WPBitcoinPayPerComment\Comment;
 
 use WP_Comment;
+use WPBitcoinPayPerComment\Admin\InvoiceNotice;
 use WPBitcoinPayPerComment\Payment\PaymentRepository;
 use WPBitcoinPayPerComment\Plugin;
 use WPBitcoinPayPerComment\Security\SpamGuard;
@@ -49,6 +50,9 @@ class CommentHandler {
 
         // Intercept the post-insertion redirect and return a JSON invoice instead.
         add_filter( 'comment_post_redirect', [ $this, 'send_invoice_response' ], 10, 2 );
+
+        // The REST API creates comments without the hooks above: no unpaid comments that way.
+        add_filter( 'rest_pre_insert_comment', [ $this, 'refuse_unpaid_rest_comment' ], 10, 2 );
     }
 
     // -----------------------------------------------------------------------
@@ -139,6 +143,37 @@ class CommentHandler {
     }
 
     /**
+     * `rest_pre_insert_comment` filter.
+     *
+     * POST /wp/v2/comments inserts a comment without `preprocess_comment` and without the
+     * redirect this plugin turns into an invoice, so a logged-in user could comment on content
+     * that requires payment without paying. Such a comment is refused; the comment form is the
+     * way to pay. Users who moderate comments can publish any comment anyway and are let through,
+     * like replies written in wp-admin.
+     *
+     * @param  array|\WP_Error $prepared_comment Comment data prepared by the REST controller.
+     * @param  mixed           $request          The REST request (unused).
+     * @return array|\WP_Error
+     */
+    public function refuse_unpaid_rest_comment( $prepared_comment, $request = null ) {
+        if ( ! is_array( $prepared_comment ) ) {
+            return $prepared_comment;
+        }
+
+        $post_id = (int) ( $prepared_comment['comment_post_ID'] ?? 0 );
+
+        if ( $post_id <= 0 || ! $this->is_payment_required_for_post( $post_id ) || current_user_can( 'moderate_comments' ) ) {
+            return $prepared_comment;
+        }
+
+        return new \WP_Error(
+            'wbppc_payment_required',
+            __( 'Comments here require a payment. Please use the comment form on the page.', 'coinsnap-bitcoin-pay-per-comment' ),
+            [ 'status' => 403 ]
+        );
+    }
+
+    /**
      * `pre_comment_approved` filter.
      *
      * Forces the comment into moderation hold (status = 0 / "hold") so it
@@ -185,25 +220,40 @@ class CommentHandler {
             $amount_sats = max( 1, (int) ( $opts['default_amount'] ?? 21 ) );
             $slug        = sanitize_key( (string) ( $opts['payment_provider'] ?? 'coinsnap' ) );
 
+            if ( ! Plugin::core_ok() ) {
+                // An older Coinsnap library is loaded: it reads the amount in other units.
+                throw new PaymentUnavailable(
+                    esc_html__(
+                        'The payment provider returned an incomplete invoice response.',
+                        'coinsnap-bitcoin-pay-per-comment'
+                    )
+                );
+            }
+
             $provider = Plugin::instance()->get_provider();
 
-            // The vendor's create_invoice() works in "minor units" (÷ 100 internally).
-            // For SATS this means "centisats" → we multiply by 100 so the API
-            // ultimately receives the raw satoshi value (e.g. 21 sats → pass 2100).
+            // The library sends SATS as whole satoshis (only fiat amounts are in minor units).
             $invoice = $provider->create_invoice(
                 $post_id,
-                $amount_sats * 100,
+                $amount_sats,
                 'SATS',
                 [
-                    'comment_id'   => $comment_id,
-                    'email'        => sanitize_email( (string) $comment->comment_author_email ),
-                    'author'       => sanitize_text_field( (string) $comment->comment_author ),
-                    'redirect_url' => get_permalink( $post_id ) . '#comment-' . $comment_id,
+                    'order_id' => 'comment-' . $comment_id,
+                    'email'    => sanitize_email( (string) $comment->comment_author_email ),
+                    'metadata' => [ 'comment_id' => $comment_id ],
                 ]
             );
 
             if ( empty( $invoice['invoice_id'] ) || empty( $invoice['payment_url'] ) ) {
-                throw new \RuntimeException(
+                // Keep the payment server's reason for the administrator; the visitor gets the
+                // general message below.
+                if ( ( $invoice['error'] ?? '' ) === 'invoice_refused' ) {
+                    InvoiceNotice::remember( (int) ( $invoice['status'] ?? 0 ), (string) ( $invoice['message'] ?? '' ) );
+                } else {
+                    InvoiceNotice::remember( 0, '' );
+                }
+
+                throw new PaymentUnavailable(
                     esc_html__(
                         'The payment provider returned an incomplete invoice response.',
                         'coinsnap-bitcoin-pay-per-comment'
@@ -221,10 +271,12 @@ class CommentHandler {
             ] );
 
             if ( $row_id === 0 ) {
-                throw new \RuntimeException(
+                throw new PaymentUnavailable(
                     esc_html__( 'Could not save the payment record. Please try again.', 'coinsnap-bitcoin-pay-per-comment' )
                 );
             }
+
+            InvoiceNotice::forget();
 
             wp_send_json_success( [
                 'comment_id'  => $comment_id,
@@ -241,8 +293,14 @@ class CommentHandler {
             // Clean up the held comment so the user can try again cleanly.
             wp_delete_comment( $comment_id, true );
 
+            // Only this plugin's own messages reach the visitor; anything else that was thrown
+            // (it may name files, hosts or settings) is replaced by a general one.
+            $message = $e instanceof PaymentUnavailable
+                ? $e->getMessage()
+                : __( 'An unexpected error occurred. Please try again.', 'coinsnap-bitcoin-pay-per-comment' );
+
             wp_send_json_error(
-                [ 'message' => esc_html( $e->getMessage() ) ],
+                [ 'message' => esc_html( $message ) ],
                 500
             );
         }

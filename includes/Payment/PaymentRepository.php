@@ -104,6 +104,68 @@ class PaymentRepository {
     }
 
     /**
+     * Mark an invoice paid, once.
+     *
+     * Only a payment that is not paid yet becomes paid: one that is waiting, or one that
+     * expired or failed and was paid late. The database does the check, so of two webhooks (or a
+     * webhook and a status poll) arriving at the same moment only one gets through. Act on the
+     * payment (publish, notify) only when this returns true, and call it only after the payment
+     * server confirmed the invoice.
+     *
+     * @param  string $invoice_id Provider invoice identifier.
+     * @return bool   True only for the call that changed the payment to paid.
+     */
+    public static function mark_paid_once( string $invoice_id ): bool {
+        global $wpdb;
+
+        if ( $invoice_id === '' ) {
+            return false;
+        }
+
+        $table = esc_sql( self::table() );
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $changed = $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE %i SET status = 'paid', updated_at = %s WHERE invoice_id = %s AND status IN ('pending', 'expired', 'failed')",
+                $table,
+                current_time( 'mysql', true ),
+                sanitize_text_field( $invoice_id )
+            )
+        );
+
+        return 1 === $changed;
+    }
+
+    /**
+     * Close a payment that is still waiting as expired or failed. A paid payment never changes.
+     *
+     * @param  string $invoice_id Provider invoice identifier.
+     * @param  string $status     'expired' or 'failed'.
+     * @return void
+     */
+    public static function close_pending( string $invoice_id, string $status ): void {
+        global $wpdb;
+
+        if ( ! in_array( $status, [ 'expired', 'failed' ], true ) ) {
+            return;
+        }
+
+        $table = esc_sql( self::table() );
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE %i SET status = %s, updated_at = %s WHERE invoice_id = %s AND status = 'pending'",
+                $table,
+                $status,
+                current_time( 'mysql', true ),
+                sanitize_text_field( $invoice_id )
+            )
+        );
+    }
+
+    /**
      * Approve the associated WordPress comment once the invoice is paid.
      *
      * Sets `comment_approved = 1` and updates our payment record to 'paid'.
@@ -171,6 +233,26 @@ class PaymentRepository {
         );
 
         return is_array( $row ) ? $row : null;
+    }
+
+    /**
+     * Payments still waiting for their invoice to be paid, created at or after the given time.
+     *
+     * @param  string $since_utc MySQL datetime (UTC).
+     * @return array<int, array<string, mixed>>
+     */
+    public static function pending_since( string $since_utc ): array {
+        global $wpdb;
+
+        $table = esc_sql( self::table() );
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $rows = $wpdb->get_results(
+            $wpdb->prepare( "SELECT invoice_id, amount FROM %i WHERE status = 'pending' AND created_at >= %s", $table, $since_utc ),
+            ARRAY_A
+        );
+
+        return is_array( $rows ) ? $rows : [];
     }
 
     // -----------------------------------------------------------------------

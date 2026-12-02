@@ -30,6 +30,8 @@ $wbppc_options = [
     'wbppc_db_version',
     WBPPC_OPTION_KEY,    // single serialised settings array
     'wbppc_webhook',
+    'wbppc_webhook_error',
+    'wbppc_invoice_error',
 ];
 
 foreach ( $wbppc_options as $wbppc_option ) {

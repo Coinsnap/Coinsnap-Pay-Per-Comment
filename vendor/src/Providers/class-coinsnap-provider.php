@@ -104,6 +104,11 @@ class CoinsnapProvider implements PaymentProviderInterface {
 	/**
 	 * Check existing webhook on Coinsnap server.
 	 *
+	 * False only when the server answered and our stored webhook is not there, so the caller
+	 * should register a new one. When the server can't be asked (network error, 5xx) this
+	 * returns true: an API error is never "no webhook", or every glitch would create a new
+	 * webhook and replace the secret.
+	 *
 	 * @return bool
 	 */
 	public function check_webhook(): bool {
@@ -144,11 +149,11 @@ class CoinsnapProvider implements PaymentProviderInterface {
 
 		$res = wp_remote_request( $url, $args );
 
-		if ( is_wp_error( $res ) ) {
-			return false;
+		$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
+		if ( 0 === $code || $code >= 500 ) {
+			return true; // Unknown, not missing: keep the stored webhook and secret.
 		}
 
-		$code          = wp_remote_retrieve_response_code( $res );
 		$storeWebhooks = json_decode( wp_remote_retrieve_body( $res ), true );
 		if ( $code >= 200 && $code < 300 && is_array( $storeWebhooks ) ) {
 
@@ -266,7 +271,12 @@ class CoinsnapProvider implements PaymentProviderInterface {
 		);
 
 		// Convert amount from cents back to currency units for CoinSnap API.
-		$amount_in_currency = $amount / 100;
+		// SATS/BTC are already in whole units — pass through as-is.
+		if ( in_array( strtoupper( $currency ), array( 'SATS', 'BTC' ), true ) ) {
+			$amount_in_currency = $amount;
+		} else {
+			$amount_in_currency = $amount / 100;
+		}
 
 		// Validate currency code.
 		$supported_currencies = COINSNAP_CURRENCIES;
@@ -274,22 +284,25 @@ class CoinsnapProvider implements PaymentProviderInterface {
 			return array();
 		}
 
+		// Order ID, buyer email and metadata as the consuming plugin passed them (see InvoiceMetadata::build()).
+		// The top-level orderId is what Coinsnap shows and searches; it also copies it into metadata.orderId.
+		$invoice = \CoinsnapCore\Util\InvoiceMetadata::build( $form_id, $invoice_data );
+
 		$payload = array(
 			'amount'       => $amount_in_currency,
 			'currency'     => $currency,
 			'referralCode' => $this->instance->referral_code(),
-			'buyerEmail'   => isset( $invoice_data['email'] ) ? (string) $invoice_data['email'] : '',
-			'metadata'     => array_merge(
-				array(
-					'form_id' => $form_id,
-					'email'   => (string) ( $invoice_data['email'] ?? '' ),
-				),
-				isset( $invoice_data['metadata'] ) && is_array( $invoice_data['metadata'] ) ? $invoice_data['metadata'] : array()
-			),
+			'metadata'     => $invoice['metadata'],
 			'checkout'     => array(
 				'defaultPaymentMethod' => 'LightningNetwork',
 			),
 		);
+		if ( '' !== $invoice['order_id'] ) {
+			$payload['orderId'] = $invoice['order_id'];
+		}
+		if ( '' !== $invoice['buyer_email'] ) {
+			$payload['buyerEmail'] = $invoice['buyer_email'];
+		}
 
 		$args = array(
 			'method'  => 'POST',
@@ -312,10 +325,22 @@ class CoinsnapProvider implements PaymentProviderInterface {
 			}
 			$code = wp_remote_retrieve_response_code( $res );
 			$body = json_decode( wp_remote_retrieve_body( $res ), true );
+			// The server read the request and refused it (e.g. an amount under the on-chain dust
+			// threshold on a store without Lightning): pass that on instead of trying the legacy
+			// path, which only 404s. The message is plain text, or '' when the server sent none.
+			if ( 400 === $code || 422 === $code ) {
+				$message = ( is_array( $body ) && isset( $body['message'] ) && is_string( $body['message'] ) ) ? trim( sanitize_text_field( $body['message'] ) ) : '';
+				return array(
+					'error'   => 'invoice_refused',
+					'status'  => $code,
+					'message' => mb_substr( $message, 0, 300 ),
+				);
+			}
 			if ( $code >= 200 && $code < 300 && is_array( $body ) ) {
 				$invoice_id  = isset( $body['id'] ) ? (string) $body['id'] : '';
 				$payment_url = isset( $body['checkoutLink'] ) ? (string) $body['checkoutLink'] : '';
 				if ( $invoice_id && $payment_url ) {
+					\CoinsnapCore\Webhook\InvoiceCheck::record( $this->instance, $invoice_id, number_format( $amount_in_currency, 8, '.', '' ), $currency );
 					return array(
 						'invoice_id'  => $invoice_id,
 						'payment_url' => $payment_url,
@@ -336,11 +361,12 @@ class CoinsnapProvider implements PaymentProviderInterface {
 	public function handle_webhook( array $request ): array {
 		do_action( 'wpbn_coinsnap_webhook_received', $request );
 		$invoice_id = isset( $request['invoiceId'] ) ? (string) $request['invoiceId'] : '';
-		$type       = isset( $request['type'] ) ? (string) $request['type'] : '';
-		$paid       = in_array( $type, array( 'InvoiceSettled', 'PaymentReceived', 'InvoicePaid', 'Settled' ), true );
+		// Only the invoice id is taken from the request; whether it is paid comes from the API.
+		$status = '' !== $invoice_id ? $this->check_invoice_status( $invoice_id ) : array( 'paid' => false );
 		return array(
 			'invoice_id' => $invoice_id,
-			'paid'       => $paid,
+			'paid'       => ! empty( $status['paid'] ),
+			'retry'      => ! empty( $status['retry'] ),
 			'metadata'   => $request,
 		);
 	}
@@ -382,20 +408,30 @@ class CoinsnapProvider implements PaymentProviderInterface {
 			'timeout' => 20,
 		);
 
+		// "Unknown invoice" only when an endpoint answered with a client error and none failed: a network
+		// error or 5xx on any endpoint means the API could not be asked, so the caller should ask for a retry.
+		$not_found = false;
+		$failed    = false;
 		foreach ( $endpoints as $url ) {
 			$res = wp_remote_request( $url, $args );
 			do_action( 'wpbn_coinsnap_response', $res, 0 );
 
 			if ( is_wp_error( $res ) ) {
+				$failed = true;
 				continue;
 			}
 
-			$code = wp_remote_retrieve_response_code( $res );
+			$code = (int) wp_remote_retrieve_response_code( $res );
 			$body = json_decode( wp_remote_retrieve_body( $res ), true );
+			if ( $code >= 400 && $code < 500 ) {
+				$not_found = true;
+			} elseif ( 0 === $code || $code >= 500 ) {
+				$failed = true;
+			}
 
 			if ( $code >= 200 && $code < 300 && is_array( $body ) ) {
 				$status = isset( $body['status'] ) ? (string) $body['status'] : 'unknown';
-				$paid   = in_array( $status, array( 'Settled', 'Paid', 'Complete' ), true );
+				$paid   = \CoinsnapCore\Webhook\InvoiceCheck::is_paid( $this->instance, $invoice_id, $body, false );
 
 				return array(
 					'invoice_id' => $invoice_id,
@@ -410,6 +446,7 @@ class CoinsnapProvider implements PaymentProviderInterface {
 			'invoice_id' => $invoice_id,
 			'paid'       => false,
 			'status'     => 'error',
+			'retry'      => $failed || ! $not_found,
 			'metadata'   => array( 'error' => 'All API endpoints failed' ),
 		);
 	}
@@ -420,37 +457,11 @@ class CoinsnapProvider implements PaymentProviderInterface {
 	 * @return bool True if signature valid.
 	 */
 	public function verify_signature(): bool {
-		// Get webhook secret from stored webhook registration data.
 		$webhook_option = get_option( $this->instance->webhook_key() );
-		$secret         = '';
-		if ( is_array( $webhook_option ) && ! empty( $webhook_option['coinsnap']['secret'] ) ) {
-			$secret = (string) $webhook_option['coinsnap']['secret'];
-		}
-		if ( ! $secret ) {
-			return false;
-		}
-		$headers = array(
-			isset( $_SERVER['HTTP_BTCPAY_SIGNATURE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_BTCPAY_SIGNATURE'] ) ) : '',
-			isset( $_SERVER['HTTP_X_COINSNAP_SIGNATURE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_COINSNAP_SIGNATURE'] ) ) : '',
-			isset( $_SERVER['HTTP_X_SIGNATURE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_SIGNATURE'] ) ) : '',
-		);
-		$payload = file_get_contents( 'php://input' );
-		if ( ! $payload ) {
-			$payload = '';
-		}
-		if ( ! $payload ) {
-			return false;
-		}
-		$raw         = hash_hmac( 'sha256', $payload, $secret );
-		$with_prefix = 'sha256=' . $raw;
-		foreach ( $headers as $sig ) {
-			if ( ! $sig ) {
-				continue;
-			}
-			if ( hash_equals( $raw, $sig ) || hash_equals( $with_prefix, $sig ) ) {
-				return true;
-			}
-		}
-		return false;
+		$secret         = ( is_array( $webhook_option ) && ! empty( $webhook_option['coinsnap']['secret'] ) ) ? (string) $webhook_option['coinsnap']['secret'] : '';
+		// X-Coinsnap-Signature: t=<unix time>,v1=<HMAC of "t.body">, with a 5 minute window.
+		$header  = isset( $_SERVER['HTTP_X_COINSNAP_SIGNATURE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_COINSNAP_SIGNATURE'] ) ) : '';
+		$payload = (string) file_get_contents( 'php://input' );
+		return '' !== $payload && null === \CoinsnapCore\Webhook\Signature::coinsnapProblem( $header, $payload, $secret, time() );
 	}
 }
