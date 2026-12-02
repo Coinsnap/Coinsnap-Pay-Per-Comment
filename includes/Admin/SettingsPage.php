@@ -304,13 +304,14 @@ class SettingsPage {
                             </div>
                             <div class="csc-field-row">
                                 <label for="wbppc-coinsnap-api-key"><?php esc_html_e( 'API Key', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
-                                <input type="text"
+                                <input type="password"
                                     id="wbppc-coinsnap-api-key"
                                     name="<?php echo esc_attr( WBPPC_OPTION_KEY ); ?>[coinsnap_api_key]"
-                                    value="<?php echo esc_attr( $s['coinsnap_api_key'] ); ?>"
+                                    value=""
+                                    autocomplete="new-password"
                                     placeholder="<?php esc_attr_e( 'Enter your Coinsnap API Key', 'coinsnap-bitcoin-pay-per-comment' ); ?>"
                                 />
-                                <p class="csc-field-description"><?php esc_html_e( 'Your API key from the Coinsnap dashboard.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
+                                <p class="csc-field-description"><?php esc_html_e( 'Your API key from the Coinsnap dashboard.', 'coinsnap-bitcoin-pay-per-comment' ); ?> <?php echo esc_html( $this->saved_key_hint( 'coinsnap_api_key' ) ); ?></p>
                             </div>
                         </div>
 
@@ -334,13 +335,14 @@ class SettingsPage {
                             </div>
                             <div class="csc-field-row">
                                 <label for="wbppc-btcpay-api-key"><?php esc_html_e( 'API Key', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
-                                <input type="text"
+                                <input type="password"
                                     id="wbppc-btcpay-api-key"
                                     name="<?php echo esc_attr( WBPPC_OPTION_KEY ); ?>[btcpay_api_key]"
-                                    value="<?php echo esc_attr( $s['btcpay_api_key'] ); ?>"
+                                    value=""
+                                    autocomplete="new-password"
                                     placeholder="<?php esc_attr_e( 'Auto-filled after authorization', 'coinsnap-bitcoin-pay-per-comment' ); ?>"
                                 />
-                                <p class="csc-field-description"><?php esc_html_e( 'This field is populated automatically when you use the Generate API Key flow above.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
+                                <p class="csc-field-description"><?php esc_html_e( 'This field is populated automatically when you use the Generate API Key flow above.', 'coinsnap-bitcoin-pay-per-comment' ); ?> <?php echo esc_html( $this->saved_key_hint( 'btcpay_api_key' ) ); ?></p>
                             </div>
                             <div class="csc-field-row">
                                 <label for="wbppc-btcpay-store-id"><?php esc_html_e( 'Store ID', 'coinsnap-bitcoin-pay-per-comment' ); ?></label>
@@ -646,13 +648,11 @@ class SettingsPage {
     }
 
     public function field_coinsnap_api_key(): void {
-        $opts = $this->get_settings();
         printf(
-            '<input type="password" name="%s" id="wbppc_coinsnap_api_key" value="%s" class="regular-text" autocomplete="new-password" />',
-            esc_attr( WBPPC_OPTION_KEY . '[coinsnap_api_key]' ),
-            esc_attr( $opts['coinsnap_api_key'] )
+            '<input type="password" name="%s" id="wbppc_coinsnap_api_key" value="" class="regular-text" autocomplete="new-password" />',
+            esc_attr( WBPPC_OPTION_KEY . '[coinsnap_api_key]' )
         );
-        echo '<p class="description">' . esc_html__( 'Your Coinsnap API key.', 'coinsnap-bitcoin-pay-per-comment' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'Your Coinsnap API key.', 'coinsnap-bitcoin-pay-per-comment' ) . ' ' . esc_html( $this->saved_key_hint( 'coinsnap_api_key' ) ) . '</p>';
     }
 
     public function field_btcpay_host(): void {
@@ -675,12 +675,53 @@ class SettingsPage {
     }
 
     public function field_btcpay_api_key(): void {
-        $opts = $this->get_settings();
         printf(
-            '<input type="password" name="%s" id="wbppc_btcpay_api_key" value="%s" class="regular-text" autocomplete="new-password" />',
-            esc_attr( WBPPC_OPTION_KEY . '[btcpay_api_key]' ),
-            esc_attr( $opts['btcpay_api_key'] )
+            '<input type="password" name="%s" id="wbppc_btcpay_api_key" value="" class="regular-text" autocomplete="new-password" />',
+            esc_attr( WBPPC_OPTION_KEY . '[btcpay_api_key]' )
         );
+        echo '<p class="description">' . esc_html( $this->saved_key_hint( 'btcpay_api_key' ) ) . '</p>';
+    }
+
+    /**
+     * A saved API key is never printed. This says that one is saved, with its last four
+     * characters, and that an empty field keeps it.
+     *
+     * @param  string $field 'coinsnap_api_key' or 'btcpay_api_key'.
+     * @return string        The hint, or '' when no key is saved.
+     */
+    private function saved_key_hint( string $field ): string {
+        $key = self::saved_key( $field );
+        if ( $key !== '' ) {
+            return sprintf(
+                /* translators: %s: last characters of the saved API key */
+                __( 'A key ending in %s is saved. Leave the field empty to keep it.', 'coinsnap-bitcoin-pay-per-comment' ),
+                substr( $key, -4 )
+            );
+        }
+
+        // None saved here, but another Coinsnap plugin on this site has one (see get_settings()).
+        $inherited = (string) ( $this->get_settings()[ $field ] ?? '' );
+        if ( $inherited !== '' ) {
+            return sprintf(
+                /* translators: %s: last characters of the API key of another Coinsnap plugin */
+                __( 'The key of another Coinsnap plugin on this site (ending in %s) is used when you save with this field empty.', 'coinsnap-bitcoin-pay-per-comment' ),
+                substr( $inherited, -4 )
+            );
+        }
+
+        return '';
+    }
+
+    /**
+     * A value saved in this plugin's own settings ('' if none), without inheritance.
+     *
+     * @param  string $field Settings key, e.g. 'coinsnap_api_key'.
+     * @return string
+     */
+    private static function saved_key( string $field ): string {
+        $saved = get_option( WBPPC_OPTION_KEY, [] );
+
+        return is_array( $saved ) ? (string) ( $saved[ $field ] ?? '' ) : '';
     }
 
     // -----------------------------------------------------------------------
@@ -842,16 +883,29 @@ class SettingsPage {
             $notify_admin_extra = implode( ', ', $valid );
         }
 
+        // API keys: the form never shows a key, so an empty field keeps the saved one, or takes
+        // over the one inherited from another Coinsnap plugin ($current, see get_settings()).
+        // A BTCPay key belongs to one server and is not kept when the server URL changes.
+        $btcpay_host  = esc_url_raw( (string) ( $raw['btcpay_host'] ?? $current['btcpay_host'] ) );
+        $coinsnap_key = sanitize_text_field( (string) ( $raw['coinsnap_api_key'] ?? '' ) );
+        if ( $coinsnap_key === '' ) {
+            $coinsnap_key = (string) $current['coinsnap_api_key'];
+        }
+        $btcpay_key = sanitize_text_field( (string) ( $raw['btcpay_api_key'] ?? '' ) );
+        if ( $btcpay_key === '' && $btcpay_host === (string) $current['btcpay_host'] ) {
+            $btcpay_key = (string) $current['btcpay_api_key'];
+        }
+
         return [
             'payment_provider'    => $provider,
             'default_amount'      => $amount,
             'post_type_settings'  => $post_type_settings,
             'coinsnap_store_id'   => sanitize_text_field( (string) ( $raw['coinsnap_store_id']  ?? $current['coinsnap_store_id'] ) ),
-            'coinsnap_api_key'    => sanitize_text_field( (string) ( $raw['coinsnap_api_key']   ?? $current['coinsnap_api_key'] ) ),
+            'coinsnap_api_key'    => $coinsnap_key,
             'coinsnap_api_base'   => esc_url_raw( (string) ( $raw['coinsnap_api_base']          ?? $current['coinsnap_api_base'] ) ),
-            'btcpay_host'         => esc_url_raw( (string) ( $raw['btcpay_host']                ?? $current['btcpay_host'] ) ),
+            'btcpay_host'         => $btcpay_host,
             'btcpay_store_id'     => sanitize_text_field( (string) ( $raw['btcpay_store_id']    ?? $current['btcpay_store_id'] ) ),
-            'btcpay_api_key'      => sanitize_text_field( (string) ( $raw['btcpay_api_key']     ?? $current['btcpay_api_key'] ) ),
+            'btcpay_api_key'      => $btcpay_key,
             'notify_admin'        => ! empty( $raw['notify_admin'] ),
             'notify_author'       => ! empty( $raw['notify_author'] ),
             'notify_admin_extra'  => $notify_admin_extra,
@@ -955,7 +1009,9 @@ class SettingsPage {
      *
      * If the site admin has not yet entered credentials, we transparently inherit
      * them from any sibling Coinsnap plugin that is already configured, so the
-     * user doesn't have to type them twice.
+     * user doesn't have to type them twice. An inherited API key is never printed:
+     * the page names it by its last characters and saving with the field empty
+     * takes it over (see saved_key_hint() and sanitize_settings()).
      *
      * @return array<string, mixed>
      */
