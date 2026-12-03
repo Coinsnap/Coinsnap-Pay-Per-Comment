@@ -218,6 +218,8 @@ class SettingsPage {
         }
 
         $s     = $this->get_settings();
+        // Icons of the running copy of the core, which may be bundled by another Coinsnap plugin.
+        $core_url = coinsnap_core_active()['url'];
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display flag set by WP options.php redirect, no state change.
         $saved = isset( $_GET['settings-updated'] ) && 'true' === sanitize_key( (string) $_GET['settings-updated'] );
         ?>
@@ -240,7 +242,7 @@ class SettingsPage {
                     <div class="csc-settings-header-left">
                         <h1>
                             <span class="csc-header-icon">
-                                <img src="<?php echo esc_url( COINSNAP_CORE_PLUGIN_URL . 'assets/img/coinsnap-icon.svg' ); ?>" alt="" />
+                                <img src="<?php echo esc_url( $core_url . 'assets/img/coinsnap-icon.svg' ); ?>" alt="" />
                             </span>
                             <?php esc_html_e( 'Comment Payments', 'coinsnap-bitcoin-pay-per-comment' ); ?>
                         </h1>
@@ -272,7 +274,7 @@ class SettingsPage {
                             />
                             <label for="csc-provider-coinsnap">
                                 <span class="csc-provider-icon">
-                                    <img src="<?php echo esc_url( COINSNAP_CORE_PLUGIN_URL . 'assets/img/coinsnap-icon.svg' ); ?>" alt="" />
+                                    <img src="<?php echo esc_url( $core_url . 'assets/img/coinsnap-icon.svg' ); ?>" alt="" />
                                 </span>
                                 Coinsnap
                             </label>
@@ -284,7 +286,7 @@ class SettingsPage {
                             />
                             <label for="csc-provider-btcpay">
                                 <span class="csc-provider-icon">
-                                    <img src="<?php echo esc_url( COINSNAP_CORE_PLUGIN_URL . 'assets/img/btcpay-icon.svg' ); ?>" alt="" />
+                                    <img src="<?php echo esc_url( $core_url . 'assets/img/btcpay-icon.svg' ); ?>" alt="" />
                                 </span>
                                 BTCPay Server
                             </label>
@@ -932,18 +934,20 @@ class SettingsPage {
             return;
         }
 
-        // Vendor shared UI (card layout, provider toggle, connection badge, BTCPay wizard).
+        // Vendor shared UI (card layout, provider toggle, connection badge, BTCPay wizard), from
+        // the running copy of the core, which may be bundled by another Coinsnap plugin.
+        $core = coinsnap_core_active();
         wp_register_style(
             'coinsnap-core-admin',
-            COINSNAP_CORE_PLUGIN_URL . 'assets/css/admin.css',
+            $core['url'] . 'assets/css/admin.css',
             [],
-            COINSNAP_CORE_VERSION
+            $core['version']
         );
         wp_register_script(
             'coinsnap-core-admin',
-            COINSNAP_CORE_PLUGIN_URL . 'assets/js/admin.js',
+            $core['url'] . 'assets/js/admin.js',
             [ 'jquery' ],
-            COINSNAP_CORE_VERSION,
+            $core['version'],
             true
         );
         wp_localize_script( 'coinsnap-core-admin', 'CoinsnapCoreAdmin', [

@@ -204,12 +204,13 @@ final class Plugin {
      *
      * Only one copy of the library runs per site. If another plugin loaded an older one, amounts
      * would be sent in other units and a webhook body would be believed, so payments are refused
-     * instead.
+     * instead. The running copy is asked through wbppc_core_ok() (coinsnap_core_usable()), so this
+     * is called on plugins_loaded or later only.
      *
      * @return bool
      */
     public static function core_ok(): bool {
-        return method_exists( '\\CoinsnapCore\\Rest\\WebhookHelper', 'check_request' )
+        return \wbppc_core_ok()
             && method_exists( '\\CoinsnapCore\\Webhook\\InvoiceCheck', 'record' );
     }
 
