@@ -49,6 +49,24 @@ add_filter(
 // later only, so that every plugin has registered its copy before the choice is made.
 require_once WBPPC_PLUGIN_DIR . 'vendor/coinsnap/coinsnap-core/coinsnap-core.php';
 
+/**
+ * Whether the running copy of the shared core can take payments.
+ *
+ * Only one copy of the core runs per site: the newest copy bundled by the active Coinsnap plugins,
+ * unless another plugin used an older copy before this one could register (the core then shows
+ * administrators a notice naming that plugin). A copy older than 1.1.0 believes the webhook body,
+ * so with it no invoice is created, no webhook is accepted and the status poll asks nothing
+ * (see WPBitcoinPayPerComment\Plugin::core_ok()).
+ * Call on plugins_loaded or later only: coinsnap_core_usable() fixes the running copy.
+ *
+ * @return bool
+ */
+function wbppc_core_ok(): bool {
+    return function_exists( 'coinsnap_core_usable' )
+        && coinsnap_core_usable()
+        && method_exists( '\\CoinsnapCore\\Rest\\WebhookHelper', 'check_request' );
+}
+
 // ---------------------------------------------------------------------------
 // Autoloader (WPBitcoinPayPerComment namespace)
 // ---------------------------------------------------------------------------
