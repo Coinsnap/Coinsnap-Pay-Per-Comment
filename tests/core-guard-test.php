@@ -26,7 +26,7 @@ $GLOBALS['t_usable']       = false;
 $GLOBALS['t_core_fn']      = 0;       // calls of coinsnap_core_active() / coinsnap_core_usable()
 $GLOBALS['t_core_classes'] = array(); // CoinsnapCore\ classes asked for
 $GLOBALS['t_core_url']     = 'https://site.test/wp-content/plugins/coinsnap-bitcoin-pay-per-comment/vendor/coinsnap/coinsnap-core/';
-$GLOBALS['t_core_version'] = '1.2.0';
+$GLOBALS['t_core_version'] = '1.3.0';
 $GLOBALS['t_assets']       = array(); // handle => array( url, version ), registered styles and scripts
 
 // The core's functions, controlled by the test.
@@ -89,8 +89,8 @@ use WPBitcoinPayPerComment\Payment\PaymentRepository;
 // --- include time
 t_ok( 'including the plugin calls no coinsnap_core_*() function', 0 === $GLOBALS['t_core_fn'] );
 t_ok( 'including the plugin uses no CoinsnapCore\\ class', array() === $GLOBALS['t_core_classes'] );
-$registered = $GLOBALS['coinsnap_core_copies']['1.2.0'] ?? '';
-t_ok( 'the bundled core 1.2.0 registered itself from vendor/coinsnap/coinsnap-core', '' !== $registered && realpath( $registered ) === realpath( dirname( __DIR__ ) . '/vendor/coinsnap/coinsnap-core' ) );
+$registered = $GLOBALS['coinsnap_core_copies']['1.3.0'] ?? '';
+t_ok( 'the bundled core 1.3.0 registered itself from vendor/coinsnap/coinsnap-core', '' !== $registered && realpath( $registered ) === realpath( dirname( __DIR__ ) . '/vendor/coinsnap/coinsnap-core' ) );
 t_ok( 'the plugin defines wbppc_core_ok()', function_exists( 'wbppc_core_ok' ) );
 
 $plugin = t_configure();
