@@ -1,9 +1,9 @@
 <?php
 /**
- * The plugin on coinsnap-core 1.1.0 or later (bundled: 1.2.0): amounts, webhooks and the status poll.
+ * The plugin on coinsnap-core 1.1.0 or later (bundled: 1.3.0): amounts, webhooks and the status poll.
  * Run: php tests/library-update-test.php
  *
- * - The checks below run on the bundled core 1.2.0, from vendor/coinsnap/coinsnap-core.
+ * - The checks below run on the bundled core 1.3.0, from vendor/coinsnap/coinsnap-core.
  * - A comment costs the configured number of sats (the library takes SATS as whole sats).
  * - A comment is published only when the payment server itself says the invoice is settled for
  *   the amount it was created for; the webhook body is never believed.
@@ -21,7 +21,7 @@ do_action( 'rest_api_init' );
 global $wpdb;
 
 $core = coinsnap_core_active();
-t_ok( 'the core that runs is the bundled 1.2.0', '1.2.0' === $core['version'] && false === $core['legacy'] && realpath( $core['dir'] ) === realpath( dirname( __DIR__ ) . '/vendor/coinsnap/coinsnap-core' ) );
+t_ok( 'the core that runs is the bundled 1.3.0', '1.3.0' === $core['version'] && false === $core['legacy'] && realpath( $core['dir'] ) === realpath( dirname( __DIR__ ) . '/vendor/coinsnap/coinsnap-core' ) );
 
 // --- invoice creation
 t_route( 'POST https://coinsnap.test/api/v1/stores/STORE/invoices', t_resp( 200, array( 'id' => 'INV1', 'checkoutLink' => 'https://coinsnap.test/i/INV1' ) ) );
