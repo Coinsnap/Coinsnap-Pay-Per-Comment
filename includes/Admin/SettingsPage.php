@@ -57,7 +57,7 @@ class SettingsPage {
             self::MENU_SLUG,
             [ $this, 'render_page' ],
             $menu_icon,
-            100
+            100.06 // One block for all Coinsnap plugins: Paywall .01, Donation .02, Invoice Form .03, Crowdfunding .04, Booking Form .05, Pay-per-comment .06, Voting .07.
         );
     }
 
