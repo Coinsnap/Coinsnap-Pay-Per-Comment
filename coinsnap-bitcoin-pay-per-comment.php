@@ -1,13 +1,13 @@
 <?php
 /**
- * Plugin Name:     Coinsnap Comment Payments with Bitcoin
+ * Plugin Name:     Coinsnap Pay-per-comment
  * Plugin URI:      https://coinsnap.io/modules/bitcoin-pay-per-comment/
  * Description:     Require a Bitcoin/Lightning micropayment before a comment is published. Supports Coinsnap and BTCPay Server.
  * Author:          Coinsnap
  * Author URI:      https://coinsnap.io/
  * Text Domain:        coinsnap-bitcoin-pay-per-comment
  * Domain Path:     /languages
- * Version:         1.0.1
+ * Version:         1.0.2
  * Requires PHP:    7.4
  * Requires at least: 6.2
  * License:         GPL2
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit();
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
-if ( ! defined( 'WBPPC_VERSION' ) )       { define( 'WBPPC_VERSION',       '1.0.1' ); }
+if ( ! defined( 'WBPPC_VERSION' ) )       { define( 'WBPPC_VERSION',       '1.0.2' ); }
 // Coinsnap's code for this plugin: names it as the source of a payment ("Pay Per Comment (WP)").
 if ( ! defined( 'WBPPC_REFERRAL_CODE' ) ) { define( 'WBPPC_REFERRAL_CODE', 'D2S27Z' ); }
 if ( ! defined( 'WBPPC_PLUGIN_FILE' ) )   { define( 'WBPPC_PLUGIN_FILE',   __FILE__ ); }
@@ -35,7 +35,7 @@ if ( ! defined( 'WBPPC_MIN_PHP' ) )       { define( 'WBPPC_MIN_PHP',       '7.4'
 add_filter(
     'plugin_action_links_' . WBPPC_PLUGIN_BASENAME,
     function ( $links ) {
-        $settings_url = admin_url( 'options-general.php?page=wbppc-settings' );
+        $settings_url = admin_url( 'admin.php?page=wbppc-settings' );
         $settings_link = '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Settings', 'coinsnap-bitcoin-pay-per-comment' ) . '</a>';
         array_unshift( $links, $settings_link );
         return $links;
@@ -112,7 +112,7 @@ add_action( 'plugins_loaded', function (): void {
                 esc_html(
                     sprintf(
                         /* translators: 1: required PHP version, 2: current PHP version */
-                        __( 'Coinsnap Comment Payments with Bitcoin requires PHP %1$s or higher. Your server is running PHP %2$s.', 'coinsnap-bitcoin-pay-per-comment' ),
+                        __( 'Coinsnap Pay-per-comment requires PHP %1$s or higher. Your server is running PHP %2$s.', 'coinsnap-bitcoin-pay-per-comment' ),
                         WBPPC_MIN_PHP,
                         PHP_VERSION
                     )

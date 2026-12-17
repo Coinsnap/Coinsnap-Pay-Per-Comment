@@ -83,7 +83,7 @@ final class Plugin {
     /** Prevent direct instantiation. */
     private function __construct() {
         $this->plugin_instance = new PluginInstance( [
-            'plugin_name'    => 'Coinsnap Comment Payments with Bitcoin',
+            'plugin_name'    => 'Coinsnap Pay-per-comment',
             'option_key'     => WBPPC_OPTION_KEY,
             'webhook_key'    => 'wbppc_webhook',
             // Not WBPPC_TABLE_PAYMENTS: that table has this plugin's own columns, and the library's
@@ -224,7 +224,7 @@ final class Plugin {
         if ( self::core_ok() || ! current_user_can( 'manage_options' ) ) {
             return;
         }
-        echo '<div class="notice notice-error"><p>' . esc_html__( 'Coinsnap Comment Payments with Bitcoin: another plugin loaded an older Coinsnap library. Comment payments are switched off until all Coinsnap plugins are updated.', 'coinsnap-bitcoin-pay-per-comment' ) . '</p></div>';
+        echo '<div class="notice notice-error"><p>' . esc_html__( 'Coinsnap Pay-per-comment: another plugin loaded an older Coinsnap library. Comment payments are switched off until all Coinsnap plugins are updated.', 'coinsnap-bitcoin-pay-per-comment' ) . '</p></div>';
     }
 
     // -----------------------------------------------------------------------

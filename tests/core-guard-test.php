@@ -140,7 +140,7 @@ $GLOBALS['t_core_url']     = 'https://site.test/wp-content/plugins/other-coinsna
 $GLOBALS['t_core_version'] = '1.3.0';
 $GLOBALS['t_caps']         = array( 'manage_options' );
 $page                      = new \WPBitcoinPayPerComment\Admin\SettingsPage();
-$page->enqueue_assets( 'settings_page_wbppc-settings' );
+$page->enqueue_assets( 'toplevel_page_wbppc-settings' );
 t_ok( 'settings page: the core CSS comes from the running copy, with its version', array( $GLOBALS['t_core_url'] . 'assets/css/admin.css', '1.3.0' ) === ( $GLOBALS['t_assets']['style:coinsnap-core-admin'] ?? null ) );
 t_ok( '... and so does the core JS', array( $GLOBALS['t_core_url'] . 'assets/js/admin.js', '1.3.0' ) === ( $GLOBALS['t_assets']['script:coinsnap-core-admin'] ?? null ) );
 ob_start();

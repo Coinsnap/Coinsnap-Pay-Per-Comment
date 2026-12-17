@@ -66,7 +66,7 @@ class InvoiceNotice {
         echo '<div class="notice notice-error"><p>' . esc_html(
             sprintf(
                 /* translators: 1: date and time, 2: the reason the payment server gave, e.g. "HTTP 400: Amount is below the on-chain dust threshold" */
-                __( 'Coinsnap Comment Payments with Bitcoin: a visitor could not pay for a comment on %1$s because the payment server did not create the invoice (%2$s).', 'coinsnap-bitcoin-pay-per-comment' ),
+                __( 'Coinsnap Pay-per-comment: a visitor could not pay for a comment on %1$s because the payment server did not create the invoice (%2$s).', 'coinsnap-bitcoin-pay-per-comment' ),
                 wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) ( $problem['time'] ?? 0 ) ),
                 (string) $problem['text']
             )
