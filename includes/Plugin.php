@@ -97,6 +97,7 @@ final class Plugin {
             'text_domain'    => 'coinsnap-bitcoin-pay-per-comment',
             'plugin_url'     => WBPPC_PLUGIN_URL,
             'plugin_dir'     => WBPPC_PLUGIN_DIR,
+            'referral_code'  => WBPPC_REFERRAL_CODE,
         ] );
 
         $this->settings_page           = new SettingsPage();
