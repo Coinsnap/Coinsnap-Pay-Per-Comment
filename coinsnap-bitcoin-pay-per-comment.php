@@ -20,6 +20,8 @@ defined( 'ABSPATH' ) || exit();
 // Constants
 // ---------------------------------------------------------------------------
 if ( ! defined( 'WBPPC_VERSION' ) )       { define( 'WBPPC_VERSION',       '1.0.1' ); }
+// Coinsnap's code for this plugin: names it as the source of a payment ("Pay Per Comment (WP)").
+if ( ! defined( 'WBPPC_REFERRAL_CODE' ) ) { define( 'WBPPC_REFERRAL_CODE', 'D2S27Z' ); }
 if ( ! defined( 'WBPPC_PLUGIN_FILE' ) )   { define( 'WBPPC_PLUGIN_FILE',   __FILE__ ); }
 if ( ! defined( 'WBPPC_PLUGIN_DIR' ) )    { define( 'WBPPC_PLUGIN_DIR',    plugin_dir_path( __FILE__ ) ); }
 if ( ! defined( 'WBPPC_PLUGIN_URL' ) )    { define( 'WBPPC_PLUGIN_URL',    plugin_dir_url( __FILE__ ) ); }

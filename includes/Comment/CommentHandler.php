@@ -192,6 +192,60 @@ class CommentHandler {
     }
 
     /**
+     * What the invoice is for, in words: the post the comment is on.
+     *
+     * @param  int $post_id Post the comment belongs to.
+     * @return string
+     */
+    private function invoice_description( int $post_id ): string {
+        $title = trim( wp_strip_all_tags( (string) get_the_title( $post_id ) ) );
+
+        return '' !== $title
+            /* translators: %s: post title */
+            ? sprintf( __( 'Comment on: %s', 'coinsnap-bitcoin-pay-per-comment' ), $title )
+            : __( 'Paid comment', 'coinsnap-bitcoin-pay-per-comment' );
+    }
+
+    /**
+     * The standard invoice fields (BTCPay/Coinsnap names) the payment server's dashboard shows:
+     * which post and page the comment is on and which plugin sent the invoice. The library adds
+     * orderId, orderNumber, buyerName, customerName, buyerEmail and itemDesc, and leaves out empty
+     * values. The comment's text is not sent.
+     *
+     * @param  int $comment_id  Comment ID.
+     * @param  int $post_id     Post the comment belongs to.
+     * @param  int $amount_sats Price of the comment in satoshis.
+     * @return array
+     */
+    private function standard_metadata( int $comment_id, int $post_id, int $amount_sats ): array {
+        $title = trim( wp_strip_all_tags( (string) get_the_title( $post_id ) ) );
+        $url   = (string) get_permalink( $post_id );
+
+        return [
+            'type'          => 'Pay per Comment',
+            'commentId'     => (string) $comment_id,
+            'postId'        => (string) $post_id,
+            'postTitle'     => $title,
+            'itemCode'      => 'comment-post-' . $post_id,
+            'lineItems'     => [
+                [
+                    'name'     => $this->invoice_description( $post_id ),
+                    'sku'      => 'comment-post-' . $post_id,
+                    'quantity' => 1,
+                    'price'    => $amount_sats,
+                    'total'    => $amount_sats,
+                    'currency' => 'SATS',
+                ],
+            ],
+            'pageUrl'       => $url,
+            'platform'      => 'wordpress',
+            'plugin'        => 'coinsnap-bitcoin-pay-per-comment',
+            'pluginVersion' => defined( 'WBPPC_VERSION' ) ? WBPPC_VERSION : '',
+            'language'      => (string) get_locale(),
+        ];
+    }
+
+    /**
      * `comment_post_redirect` filter.
      *
      * Intercepts the redirect that WordPress sends after `wp_new_comment()`.
@@ -238,9 +292,11 @@ class CommentHandler {
                 $amount_sats,
                 'SATS',
                 [
-                    'order_id' => 'comment-' . $comment_id,
-                    'email'    => sanitize_email( (string) $comment->comment_author_email ),
-                    'metadata' => [ 'comment_id' => $comment_id ],
+                    'order_id'    => 'comment-' . $comment_id,
+                    'name'        => sanitize_text_field( (string) $comment->comment_author ),
+                    'email'       => sanitize_email( (string) $comment->comment_author_email ),
+                    'description' => $this->invoice_description( $post_id ),
+                    'metadata'    => [ 'comment_id' => $comment_id ] + $this->standard_metadata( $comment_id, $post_id, $amount_sats ),
                 ]
             );
 
