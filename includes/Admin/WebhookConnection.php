@@ -83,7 +83,7 @@ class WebhookConnection {
             echo '<div class="notice notice-error"><p>' . esc_html(
                 sprintf(
                     /* translators: %s: the reason the payment server gave, e.g. "HTTP 400: Webhook URL must be a valid HTTPS URL." */
-                    __( 'Coinsnap Comment Payments with Bitcoin: the payment server did not accept the webhook (%s). Until it does, a payment is only noticed while the visitor keeps the payment window open.', 'coinsnap-bitcoin-pay-per-comment' ),
+                    __( 'Coinsnap Pay-per-comment: the payment server did not accept the webhook (%s). Until it does, a payment is only noticed while the visitor keeps the payment window open.', 'coinsnap-bitcoin-pay-per-comment' ),
                     $refusal
                 )
             ) . '</p></div>';

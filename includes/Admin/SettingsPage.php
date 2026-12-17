@@ -249,7 +249,7 @@ class SettingsPage {
                             <span class="csc-header-icon">
                                 <img src="<?php echo esc_url( $core_url . 'assets/img/coinsnap-icon.svg' ); ?>" alt="" />
                             </span>
-                            <?php esc_html_e( 'Comment Payments', 'coinsnap-bitcoin-pay-per-comment' ); ?>
+                            <?php esc_html_e( 'Coinsnap Pay-per-comment', 'coinsnap-bitcoin-pay-per-comment' ); ?>
                         </h1>
                         <p class="csc-settings-subtitle"><?php esc_html_e( 'Accept Lightning payments before publishing comments.', 'coinsnap-bitcoin-pay-per-comment' ); ?></p>
                     </div>

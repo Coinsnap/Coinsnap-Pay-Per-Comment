@@ -1,9 +1,9 @@
-=== Coinsnap Comment Payments with Bitcoin ===
+=== Coinsnap Pay-per-comment ===
 
 Contributors: coinsnap
 Tags: bitcoin, lightning, comments, micropayment, btcpay
 Tested up to: 7.2
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 Requires at least: 6.2
 Requires PHP: 7.4
 License: GPL2
@@ -22,7 +22,7 @@ Payment processing is handled securely via **Coinsnap** or your own **BTCPay Ser
 = Requirements: =
 
 * A WordPress website (version 6.0 or higher)
-* The Coinsnap Comment Payments with Bitcoin plugin
+* The Coinsnap Pay-per-comment plugin
 * A [Coinsnap account](https://app.coinsnap.io/register) **or** your own BTCPay Server
 
 = Key Features: =
@@ -43,7 +43,7 @@ Payment processing is handled securely via **Coinsnap** or your own **BTCPay Ser
 * **Coinsnap**: Sign up at [app.coinsnap.io](https://app.coinsnap.io/register), get your Store ID and API Key, and you're ready. No server required.
 * **BTCPay Server**: Connect to your own BTCPay Server using the one-click API Key generation wizard.
 
-= Why Coinsnap Comment Payments with Bitcoin? =
+= Why Coinsnap Pay-per-comment? =
 
 * Open source and free
 * No programming knowledge required
@@ -62,7 +62,7 @@ Payment processing is handled securely via **Coinsnap** or your own **BTCPay Ser
 
 = 1. Install from the WordPress Plugin Directory =
 
-Search for **Coinsnap Comment Payments with Bitcoin** under **Plugins / Add New Plugin** in your WordPress admin. Click **Install Now**, then **Activate**.
+Search for **Coinsnap Pay-per-comment** under **Plugins / Add New Plugin** in your WordPress admin. Click **Install Now**, then **Activate**.
 
 = 2. Install via ZIP Upload =
 
@@ -70,7 +70,7 @@ Download the plugin ZIP file and upload it via **Plugins / Add New Plugin / Uplo
 
 = 3. Configure the Plugin =
 
-After activation, go to **Settings ? Coinsnap Comment Payments with Bitcoin** in the WordPress admin.
+After activation, go to **Coinsnap Pay-per-comment** in the WordPress admin.
 
 **Using Coinsnap:**
 
@@ -154,6 +154,13 @@ Yes. Enable the WooCommerce post type in **Per-Post-Type Settings** and set an a
 
 
 === Changelog ===
+
+= 1.0.2 :: 2026-12-17 =
+* Update: The plugin is now called "Coinsnap Pay-per-comment" and has a new icon in the WordPress menu. All Coinsnap plugins are listed together in the menu.
+* Update: The settings moved from Settings → Comment Payments to the menu entry "Coinsnap Pay-per-comment".
+* Update: The shared Coinsnap payment library is updated.
+* Update: Invoices carry the plugin name and version, so payments show their source in Coinsnap.
+* Fix: Issues reported by the WordPress Plugin Check are resolved.
 
 = 1.0.1 :: 2026-12-02 =
 * Fix: Paid comments are published automatically. In 1.0.0 the payment was recorded but the comment stayed in the moderation queue.

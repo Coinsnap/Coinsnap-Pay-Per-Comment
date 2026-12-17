@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall script for Coinsnap Comment Payments with Bitcoin.
+ * Uninstall script for Coinsnap Pay-per-comment.
  *
  * WordPress calls this file when the plugin is deleted from the admin.
  * Removes the custom database table and all plugin options.
