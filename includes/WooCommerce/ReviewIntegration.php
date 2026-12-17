@@ -83,7 +83,7 @@ class ReviewIntegration {
         }
 
         $screen = get_current_screen();
-        if ( ! $screen || $screen->id !== 'settings_page_wbppc-settings' ) {
+        if ( ! $screen || $screen->id !== 'toplevel_page_wbppc-settings' ) {
             return;
         }
 
@@ -94,7 +94,7 @@ class ReviewIntegration {
             return;
         }
 
-        $link = '<a href="' . esc_url( admin_url( 'options-general.php?page=wbppc-settings&tab=post-types' ) ) . '">'
+        $link = '<a href="' . esc_url( admin_url( 'admin.php?page=wbppc-settings&tab=post-types' ) ) . '">'
             . esc_html__( 'Post Type Settings', 'coinsnap-bitcoin-pay-per-comment' )
             . '</a>';
 

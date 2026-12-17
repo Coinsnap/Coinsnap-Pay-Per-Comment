@@ -35,7 +35,7 @@ if ( ! defined( 'WBPPC_MIN_PHP' ) )       { define( 'WBPPC_MIN_PHP',       '7.4'
 add_filter(
     'plugin_action_links_' . WBPPC_PLUGIN_BASENAME,
     function ( $links ) {
-        $settings_url = admin_url( 'options-general.php?page=wbppc-settings' );
+        $settings_url = admin_url( 'admin.php?page=wbppc-settings' );
         $settings_link = '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Settings', 'coinsnap-bitcoin-pay-per-comment' ) . '</a>';
         array_unshift( $links, $settings_link );
         return $links;

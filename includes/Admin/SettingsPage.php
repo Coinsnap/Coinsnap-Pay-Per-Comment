@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit();
  *       'confirmation_message' => string,
  *   ]
  *
- * Menu location : Settings → Comment Payments
+ * Menu location : top-level menu "Coinsnap Pay-per-comment"
  */
 class SettingsPage {
 
@@ -47,12 +47,17 @@ class SettingsPage {
     // -----------------------------------------------------------------------
 
     public function add_menu_page(): void {
-        add_options_page(
-            __( 'Comment Payments', 'coinsnap-bitcoin-pay-per-comment' ),
-            __( 'Comment Payments', 'coinsnap-bitcoin-pay-per-comment' ),
+        // Menu icon, source in assets/images/menu-icon.svg. WordPress recolours a menu icon by rewriting
+        // double-quoted fill attributes only, so the outline sits in a mask and the painted rect takes the colour.
+        $menu_icon = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDI0IDI0Ij48bWFzayBpZD0ibSI+PGcgZmlsbD0nbm9uZScgc3Ryb2tlPScjZmZmJyBzdHJva2Utd2lkdGg9JzEuOScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJz48cGF0aCBkPSJNMjAgMTFhOCA4IDAgMCAxLTggOCA4IDggMCAwIDEtMy41LS44TDQgMjBsMS41LTRBOCA4IDAgMSAxIDIwIDExWiIvPjxwYXRoIGQ9Ik0xNC41IDguNWgtMy43YTEuNSAxLjUgMCAwIDAgMCAzaDIuNGExLjUgMS41IDAgMCAxIDAgM0g5LjVNMTIgN3Y5Ii8+PC9nPjwvbWFzaz48cmVjdCB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIGZpbGw9IiNhN2FhYWQiIG1hc2s9InVybCgjbSkiLz48L3N2Zz4=';
+        add_menu_page(
+            __( 'Coinsnap Pay-per-comment', 'coinsnap-bitcoin-pay-per-comment' ),
+            __( 'Coinsnap Pay-per-comment', 'coinsnap-bitcoin-pay-per-comment' ),
             self::CAPABILITY,
             self::MENU_SLUG,
-            [ $this, 'render_page' ]
+            [ $this, 'render_page' ],
+            $menu_icon,
+            100
         );
     }
 
@@ -930,7 +935,7 @@ class SettingsPage {
     }
 
     public function enqueue_assets( string $hook_suffix ): void {
-        if ( $hook_suffix !== 'settings_page_' . self::MENU_SLUG ) {
+        if ( $hook_suffix !== 'toplevel_page_' . self::MENU_SLUG ) {
             return;
         }
 
