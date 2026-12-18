@@ -21,7 +21,7 @@ Payment processing is handled securely via **Coinsnap** or your own **BTCPay Ser
 
 = Requirements: =
 
-* A WordPress website (version 6.0 or higher)
+* A WordPress website (version 6.2 or higher)
 * The Coinsnap Pay-per-comment plugin
 * A [Coinsnap account](https://app.coinsnap.io/register) **or** your own BTCPay Server
 
@@ -88,7 +88,7 @@ After activation, go to **Coinsnap Pay-per-comment** in the WordPress admin.
 
 = 4. Set Payment Amounts =
 
-In the **Per-Post-Type Settings** card, enable and set a satoshi amount for each post type you want to gate (posts, pages, WooCommerce reviews, or custom post types).
+In the **Post Type Settings** tab, enable and set a satoshi amount for each post type you want to gate (posts, pages, WooCommerce reviews, or custom post types).
 
 = 5. Test a Comment =
 
@@ -123,11 +123,11 @@ The comment stays in a pending/unpaid state and will not be published. You can m
 
 = Can I exclude certain post types? =
 
-Yes. Each post type must be explicitly enabled in the **Per-Post-Type Settings** card. Post types with no amount set (or set to 0) are not gated.
+Yes. Each post type must be explicitly enabled in the **Post Type Settings** tab. Post types with no amount set (or set to 0) are not gated.
 
 = Does this work with WooCommerce product reviews? =
 
-Yes. Enable the WooCommerce post type in **Per-Post-Type Settings** and set an amount. A payment badge is added below the review form to inform customers.
+Yes. Enable the WooCommerce post type in **Post Type Settings** and set an amount. A payment badge is added below the review form to inform customers.
 
 
 === Screenshots ===
