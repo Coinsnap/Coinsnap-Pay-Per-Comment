@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:     Coinsnap Pay-per-comment
- * Plugin URI:      https://coinsnap.io/modules/bitcoin-pay-per-comment/
+ * Plugin URI:      https://coinsnap.io/modules/wp-plugins/
  * Description:     Require a Bitcoin/Lightning micropayment before a comment is published. Supports Coinsnap and BTCPay Server.
  * Author:          Coinsnap
  * Author URI:      https://coinsnap.io/
