@@ -54,7 +54,7 @@ Payment processing is handled securely via **Coinsnap** or your own **BTCPay Ser
 
 = More Information =
 
-* Product page: [https://coinsnap.io/](https://coinsnap.io/)
+* Coinsnap WordPress plugins: [https://coinsnap.io/modules/wp-plugins/](https://coinsnap.io/modules/wp-plugins/)
 * Documentation: [https://docs.coinsnap.io/](https://docs.coinsnap.io/)
 
 
